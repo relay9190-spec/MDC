@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Медицинская Диагностическая Система (МДС)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Georgia', 'Times New Roman', serif; 
+            background: #f5f5f5; 
+            min-height: 100vh;
+            color: #1a1a1a;
+        }
+        
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes expandWidth {
+            from { width: 0%; }
+        }
+        @keyframes borderGlow {
+            0%, 100% { border-color: #1a1a1a; }
+            50% { border-color: #555; }
+        }
+
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        .fade-in-left { animation: fadeInLeft 0.5s ease-out forwards; }
+        .fade-in-right { animation: fadeInRight 0.5s ease-out forwards; }
+        .fade-in-down { animation: fadeInDown 0.5s ease-out forwards; }
+        .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+        .slide-in { animation: slideIn 0.4s ease-out forwards; }
+
+        .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+        .stagger-2 { animation-delay: 0.2s; opacity: 0; }
+        .stagger-3 { animation-delay: 0.3s; opacity: 0; }
+        .stagger-4 { animation-delay: 0.4s; opacity: 0; }
+        .stagger-5 { animation-delay: 0.5s; opacity: 0; }
+        .stagger-6 { animation-delay: 0.6s; opacity: 0; }
+
+        /* Header */
+        .header { 
+            background: #1a1a1a; 
+            padding: 25px 40px; 
+            margin-bottom: 30px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border-bottom: 3px solid #000;
+            animation: fadeInDown 0.6s ease-out;
+        }
+        .header h1 { 
+            color: #fff; 
+            font-size: 26px; 
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .header .user-info { display: flex; align-items: center; gap: 20px; }
+        .header .user-info span { color: #ccc; font-size: 14px; }
+        
+        /* Buttons */
+        .btn { 
+            padding: 12px 24px; 
+            border: 2px solid #1a1a1a; 
+            background: transparent; 
+            color: #1a1a1a;
+            cursor: pointer; 
+            font-size: 13px; 
+            font-weight: 600; 
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            z-index: -1;
+        }
+        .btn:hover::before {
+            left: 0;
+        }
+        .btn:hover { 
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .btn-white {
+            border-color: #fff;
+            color: #fff;
+        }
+        .btn-white::before {
+            background: #fff;
+        }
+        .btn-white:hover {
+            color: #1a1a1a;
+        }
+        .btn-dark {
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .btn-dark::before {
+            background: #333;
+        }
+        .btn-dark:hover {
+            background: #333;
+            color: #fff;
+        }
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 11px;
+        }
+
+        /* Auth Forms */
+        .auth-container { 
+            max-width: 420px; 
+            margin: 100px auto; 
+            background: #fff; 
+            padding: 50px 40px;
+            border: 2px solid #1a1a1a;
+            animation: slideIn 0.5s ease-out;
+        }
+        .auth-container h2 { 
+            text-align: center; 
+            color: #1a1a1a; 
+            margin-bottom: 40px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 22px;
+        }
+        .form-group { margin-bottom: 25px; }
+        .form-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            color: #1a1a1a; 
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 1px solid #ccc; 
+            font-size: 14px; 
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { 
+            border-color: #1a1a1a; 
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26,26,26,0.1);
+        }
+        .auth-container .btn { width: 100%; padding: 15px; font-size: 13px; margin-top: 15px; }
+        .auth-toggle { text-align: center; margin-top: 25px; color: #666; font-size: 13px; }
+        .auth-toggle a { color: #1a1a1a; cursor: pointer; text-decoration: underline; transition: color 0.3s; }
+        .auth-toggle a:hover { color: #555; }
+        .error-msg { color: #c0392b; font-size: 12px; margin-top: 8px; display: none; animation: fadeIn 0.3s ease; }
+
+        /* Navigation */
+        .nav-tabs { 
+            display: flex; 
+            gap: 0; 
+            margin-bottom: 0;
+            border-bottom: 2px solid #1a1a1a;
+            animation: fadeInDown 0.5s ease-out 0.2s both;
+        }
+        .nav-tab { 
+            padding: 18px 30px; 
+            background: #fff; 
+            cursor: pointer; 
+            font-weight: 400; 
+            color: #666; 
+            transition: all 0.3s ease; 
+            border: none; 
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            position: relative;
+        }
+        .nav-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: #1a1a1a;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        .nav-tab:hover { color: #1a1a1a; }
+        .nav-tab:hover::after { width: 80%; }
+        .nav-tab.active { 
+            color: #1a1a1a; 
+            border-bottom-color: #1a1a1a;
+        }
+        .nav-tab.active::after { width: 100%; }
+
+        /* Content Sections */
+        .section { 
+            background: #fff; 
+            padding: 40px; 
+            border: 1px solid #e0e0e0;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        .section.active { display: block; }
+        .section h2 { 
+            color: #1a1a1a; 
+            margin-bottom: 30px; 
+            padding-bottom: 15px; 
+            border-bottom: 1px solid #e0e0e0;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 20px;
+        }
+
+        /* Disease Database */
+        .search-bar { display: flex; gap: 15px; margin-bottom: 25px; animation: fadeIn 0.5s ease-out 0.2s both; }
+        .search-bar input { 
+            flex: 1; 
+            padding: 12px 15px; 
+            border: 1px solid #ccc; 
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        .search-bar input:focus {
+            border-color: #1a1a1a;
+            box-shadow: 0 0 0 3px rgba(26,26,26,0.1);
+        }
+        .search-bar select { 
+            padding: 12px 15px; 
+            border: 1px solid #ccc; 
+            min-width: 200px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        .search-bar select:focus {
+            border-color: #1a1a1a;
+            box-shadow: 0 0 0 3px rgba(26,26,26,0.1);
+        }
+        .disease-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        .disease-card { 
+            background: #fafafa; 
+            padding: 25px; 
+            border: 1px solid #e0e0e0;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            animation: fadeInUp 0.4s ease-out both;
+        }
+        .disease-card:nth-child(1) { animation-delay: 0.05s; }
+        .disease-card:nth-child(2) { animation-delay: 0.1s; }
+        .disease-card:nth-child(3) { animation-delay: 0.15s; }
+        .disease-card:nth-child(4) { animation-delay: 0.2s; }
+        .disease-card:nth-child(5) { animation-delay: 0.25s; }
+        .disease-card:nth-child(6) { animation-delay: 0.3s; }
+        .disease-card:nth-child(7) { animation-delay: 0.35s; }
+        .disease-card:nth-child(8) { animation-delay: 0.4s; }
+        .disease-card:nth-child(9) { animation-delay: 0.45s; }
+        .disease-card:nth-child(10) { animation-delay: 0.5s; }
+        .disease-card:nth-child(11) { animation-delay: 0.55s; }
+        .disease-card:nth-child(12) { animation-delay: 0.6s; }
+        .disease-card:hover { 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transform: translateY(-4px);
+            border-color: #ccc;
+        }
+        .disease-card h3 { 
+            color: #1a1a1a; 
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .disease-card .category { 
+            display: inline-block; 
+            background: #1a1a1a; 
+            color: #fff; 
+            padding: 4px 12px; 
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px; 
+            transition: all 0.3s ease;
+        }
+        .disease-card:hover .category {
+            background: #333;
+        }
+        .disease-card p { color: #666; margin: 8px 0; font-size: 13px; line-height: 1.6; }
+        .disease-card .symptoms,
+        .disease-card .treatment,
+        .disease-card .doctor {
+            padding: 12px; 
+            margin-top: 10px;
+            border-left: 3px solid #1a1a1a;
+            transition: all 0.3s ease;
+        }
+        .disease-card .symptoms { background: #f5f5f5; }
+        .disease-card .treatment { background: #f0f0f0; border-left-color: #444; }
+        .disease-card .doctor { background: #ebebeb; border-left-color: #666; }
+
+        /* Diagnostic */
+        .diagnostic-container { max-width: 750px; margin: 0 auto; }
+        
+        .start-box {
+            background: #fafafa;
+            padding: 50px 40px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 25px;
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+        .start-box h3 {
+            font-size: 20px;
+            font-weight: 400;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .start-box p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+        
+        .question-box { 
+            background: #1a1a1a; 
+            color: #fff; 
+            padding: 40px; 
+            margin-bottom: 25px;
+            animation: slideIn 0.4s ease-out;
+        }
+        .question-box h3 { 
+            font-size: 18px; 
+            margin-bottom: 30px;
+            font-weight: 400;
+            line-height: 1.6;
+            min-height: 50px;
+        }
+        .answers { display: flex; gap: 15px; }
+        .answer-btn { 
+            flex: 1;
+            background: transparent; 
+            border: 2px solid #fff; 
+            color: #fff; 
+            padding: 18px; 
+            cursor: pointer; 
+            font-size: 15px; 
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        .answer-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .answer-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        .answer-btn.yes:hover { 
+            background: rgba(255,255,255,0.15);
+            border-color: #4CAF50;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(76,175,80,0.3);
+        }
+        .answer-btn.no:hover { 
+            background: rgba(255,255,255,0.15);
+            border-color: #e74c3c;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(231,76,60,0.3);
+        }
+        .answer-btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+        
+        .progress-bar { 
+            background: #e0e0e0; 
+            height: 3px; 
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress-fill { 
+            background: #1a1a1a; 
+            height: 100%; 
+            transition: width 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            animation: expandWidth 0.6s ease-out;
+        }
+
+        /* Result */
+        .result-box { 
+            background: #fff; 
+            padding: 0; 
+            border: 2px solid #1a1a1a;
+            animation: slideIn 0.6s ease-out;
+            overflow: hidden;
+        }
+        .result-header {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 30px 40px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        .result-header h3 {
+            font-size: 14px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            opacity: 0.7;
+            color: #fff;
+        }
+        .result-header h2 {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0;
+            color: #fff;
+        }
+        .result-body {
+            padding: 40px;
+            color: #1a1a1a;
+        }
+        .result-body * {
+            color: inherit;
+        }
+        .result-section-content {
+            color: #333 !important;
+        }
+        .result-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s ease-out 0.2s both;
+        }
+        .result-meta-item {
+            background: #f8f8f8;
+            padding: 20px;
+            border: 1px solid #e8e8e8;
+            transition: all 0.3s ease;
+            color: #1a1a1a;
+        }
+        .result-meta-item:hover {
+            border-color: #ccc;
+            transform: translateY(-2px);
+        }
+        .result-meta-item label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .result-meta-item span {
+            font-size: 15px;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+        .result-symptoms,
+        .result-treatment,
+        .result-doctor {
+            padding: 25px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+            animation: fadeInLeft 0.5s ease-out both;
+        }
+        .result-symptoms {
+            background: #f8f8f8;
+            border-color: #1a1a1a;
+            animation-delay: 0.3s;
+        }
+        .result-treatment {
+            background: #f5f5f5;
+            border-color: #444;
+            animation-delay: 0.4s;
+        }
+        .result-doctor {
+            background: #f0f0f0;
+            border-color: #666;
+            animation-delay: 0.5s;
+        }
+        .result-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #666;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .result-section-content {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #333;
+        }
+        .result-actions { 
+            display: flex; 
+            gap: 15px; 
+            margin-top: 30px;
+            animation: fadeInUp 0.5s ease-out 0.6s both;
+        }
+
+        /* Disclaimer */
+        .disclaimer { 
+            background: #f8f8f8; 
+            border-left: 4px solid #1a1a1a; 
+            padding: 25px; 
+            margin: 25px 0;
+            font-size: 13px;
+            line-height: 1.8;
+            animation: fadeIn 0.6s ease-out 0.3s both;
+        }
+        .disclaimer strong { color: #1a1a1a; }
+
+        /* History */
+        .history-item {
+            background: #fafafa;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 20px;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            animation: fadeInLeft 0.4s ease-out both;
+        }
+        .history-item:nth-child(1) { animation-delay: 0.1s; }
+        .history-item:nth-child(2) { animation-delay: 0.2s; }
+        .history-item:nth-child(3) { animation-delay: 0.3s; }
+        .history-item:nth-child(4) { animation-delay: 0.4s; }
+        .history-item:nth-child(5) { animation-delay: 0.5s; }
+        .history-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+            transform: translateX(5px);
+            border-color: #ccc;
+        }
+        .history-item h3 {
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .history-item p {
+            color: #666;
+            font-size: 13px;
+            margin: 5px 0;
+        }
+
+        /* Pagination */
+        .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 30px; animation: fadeIn 0.5s ease-out; }
+        .pagination button { 
+            padding: 10px 15px; 
+            border: 1px solid #1a1a1a; 
+            background: #fff; 
+            color: #1a1a1a; 
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+        .pagination button:hover { 
+            background: #1a1a1a; 
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .pagination button.active { 
+            background: #1a1a1a; 
+            color: #fff;
+        }
+
+        /* Modal */
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.7); 
+            z-index: 1000; 
+            justify-content: center; 
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .modal.active { 
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content { 
+            background: #fff; 
+            padding: 40px; 
+            max-width: 700px; 
+            width: 90%; 
+            max-height: 80vh; 
+            overflow-y: auto;
+            border: 2px solid #1a1a1a;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        /* Disease count */
+        .info-text {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 20px;
+            animation: fadeIn 0.4s ease-out 0.1s both;
+        }
+
+        /* Confidence badge */
+        .confidence-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid;
+        }
+        .confidence-high {
+            background: #1a1a1a;
+            color: #fff;
+            border-color: #1a1a1a;
+        }
+        .confidence-medium {
+            background: #f0f0f0;
+            color: #333;
+            border-color: #999;
+        }
+        .confidence-low {
+            background: #fff;
+            color: #999;
+            border-color: #ccc;
+        }
+
+        @media print {
+            body { background: #fff !important; }
+            .header, .nav-tabs, .btn, .search-bar, .pagination { display: none !important; }
+            .section { display: block !important; box-shadow: none; border: none; }
+            .print-only { display: block !important; }
+        }
+        .print-only { display: none; }
+
+        @media (max-width: 768px) {
+            .header { flex-direction: column; gap: 15px; }
+            .disease-grid { grid-template-columns: 1fr; }
+            .nav-tabs { flex-direction: column; }
+            .answers { flex-direction: column; }
+            .search-bar { flex-direction: column; }
+            .result-meta { grid-template-columns: 1fr; }
+            .result-actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Section -->
+    <div id="authSection">
+        <div class="auth-container" id="loginForm">
+            <h2>МДС — Вход</h2>
+            <form onsubmit="return handleLogin(event)">
+                <div class="form-group">
+                    <label>Электронная почта</label>
+                    <input type="email" id="loginEmail" required placeholder="Введите email">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="loginPassword" required placeholder="Введите пароль">
+                </div>
+                <div class="error-msg" id="loginError">Неверный email или пароль</div>
+                <button type="submit" class="btn btn-dark">Войти в систему</button>
+            </form>
+            <div class="auth-toggle">Нет учётной записи? <a onclick="showRegister()">Зарегистрироваться</a></div>
+        </div>
+        <div class="auth-container" id="registerForm" style="display:none;">
+            <h2>МДС — Регистрация</h2>
+            <form onsubmit="return handleRegister(event)">
+                <div class="form-group">
+                    <label>ФИО</label>
+                    <input type="text" id="regName" required placeholder="Ваше полное имя">
+                </div>
+                <div class="form-group">
+                    <label>Электронная почта</label>
+                    <input type="email" id="regEmail" required placeholder="Введите email">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="regPassword" required placeholder="Минимум 6 символов" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>Подтверждение пароля</label>
+                    <input type="password" id="regPasswordConfirm" required placeholder="Повторите пароль">
+                </div>
+                <div class="error-msg" id="regError"></div>
+                <button type="submit" class="btn btn-dark">Зарегистрироваться</button>
+            </form>
+            <div class="auth-toggle">Уже есть учётная запись? <a onclick="showLogin()">Войти</a></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" style="display:none;">
+        <div class="container">
+            <div class="header">
+                <h1>Медицинская Диагностическая Система</h1>
+                <div class="user-info">
+                    <span id="userName"></span>
+                    <button class="btn btn-white btn-small" onclick="handleLogout()">Выйти</button>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showSection('diseases')">База заболеваний</button>
+                <button class="nav-tab" onclick="showSection('diagnostic')">Диагностика</button>
+                <button class="nav-tab" onclick="showSection('history')">История</button>
+            </div>
+
+            <!-- Diseases Section -->
+            <div class="section active" id="diseasesSection">
+                <h2>База заболеваний</h2>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Поиск по названию или симптомам..." oninput="filterDiseases()">
+                    <select id="categoryFilter" onchange="filterDiseases()">
+                        <option value="">Все категории</option>
+                    </select>
+                </div>
+                <div id="diseaseCount" class="info-text"></div>
+                <div class="disease-grid" id="diseaseGrid"></div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+
+            <!-- Diagnostic Section -->
+            <div class="section" id="diagnosticSection">
+                <h2>Диагностика</h2>
+                <div class="diagnostic-container">
+                    <div id="diagnosticStart">
+                        <div class="start-box">
+                            <h3>Система предварительной диагностики</h3>
+                            <p>Система задаст вам ряд вопросов о симптомах. Отвечайте «Да» или «Нет» на каждый вопрос. На основе ваших ответов будет сформирован предварительный диагноз.</p>
+                        </div>
+                        <div class="disclaimer">
+                            <strong>ВНИМАНИЕ:</strong> Данная система не является медицинской экспертизой. Результат носит предварительный информационный характер. Для постановки точного диагноза и назначения лечения обратитесь к квалифицированному врачу.
+                        </div>
+                        <button class="btn btn-dark" onclick="startDiagnostic()" style="width:100%; padding: 18px; font-size: 14px; margin-top: 20px;">Начать диагностику</button>
+                    </div>
+                    <div id="diagnosticProcess" style="display:none;">
+                        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+                        <div class="question-box">
+                            <h3 id="questionText"></h3>
+                            <div class="answers" id="answersContainer"></div>
+                        </div>
+                    </div>
+                    <div id="diagnosticResult" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div class="section" id="historySection">
+                <h2>История диагностик</h2>
+                <div id="historyList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Modal -->
+    <div class="modal" id="printModal">
+        <div class="modal-content">
+            <h2 style="color: #1a1a1a; margin-bottom: 25px; font-weight: 400; text-transform: uppercase; letter-spacing: 2px;">Форма для печати</h2>
+            <div id="printContent"></div>
+            <div style="display: flex; gap: 15px; margin-top: 25px;">
+                <button class="btn btn-dark" onclick="window.print()">Печать</button>
+                <button class="btn" onclick="closePrintModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATABASE (localStorage) =====
+        const DB = {
+            getUsers() { return JSON.parse(localStorage.getItem('mds_users') || '[]'); },
+            saveUsers(users) { localStorage.setItem('mds_users', JSON.stringify(users)); },
+            getCurrentUser() { return JSON.parse(localStorage.getItem('mds_current_user') || 'null'); },
+            setCurrentUser(user) { localStorage.setItem('mds_current_user', JSON.stringify(user)); },
+            getHistory() { 
+                const user = this.getCurrentUser();
+                if (!user) return [];
+                return JSON.parse(localStorage.getItem('mds_history_' + user.email) || '[]');
+            },
+            saveHistory(history) {
+                const user = this.getCurrentUser();
+                if (!user) return;
+                localStorage.setItem('mds_history_' + user.email, JSON.stringify(history));
+            },
+            addHistoryItem(item) {
+                const history = this.getHistory();
+                history.unshift(item);
+                this.saveHistory(history);
+            }
+        };
+
+        // ===== DISEASES DATABASE =====
+        const diseasesDB = [
+            {id:1,name:"Артериальная гипертензия",category:"Сердечно-сосудистые",symptoms:"Повышенное артериальное давление, головная боль, головокружение, шум в ушах, мелькание мушек перед глазами",treatment:"Ингибиторы АПФ, блокаторы кальциевых каналов, диуретики, бета-блокаторы, изменение образа жизни",doctor:"Кардиолог"},
+            {id:2,name:"Ишемическая болезнь сердца",category:"Сердечно-сосудистые",symptoms:"Боль в груди, одышка, сердцебиение, быстрая утомляемость, отёки ног",treatment:"Антиагреганты, статины, бета-блокаторы, нитраты, при необходимости - хирургическое лечение",doctor:"Кардиолог"},
+            {id:3,name:"Инфаркт миокарда",category:"Сердечно-сосудистые",symptoms:"Сильная боль за грудиной, отдающая в левую руку, челюсть, холодный пот, страх смерти, одышка",treatment:"Экстренная госпитализация, тромболизис, антикоагулянты, ангиопластика",doctor:"Кардиолог, реаниматолог"},
+            {id:4,name:"Стенокардия",category:"Сердечно-сосудистые",symptoms:"Давящая боль за грудиной при физической нагрузке, одышка, ощущение нехватки воздуха",treatment:"Нитроглицерин, бета-блокаторы, антагонисты кальция, антиагреганты",doctor:"Кардиолог"},
+            {id:5,name:"Аритмия",category:"Сердечно-сосудистые",symptoms:"Нерегулярное сердцебиение, ощущение замирания сердца, головокружение, слабость",treatment:"Антиаритмические препараты, электрокардиоверсия, кардиостимулятор",doctor:"Кардиолог-аритмолог"},
+            {id:6,name:"Сердечная недостаточность",category:"Сердечно-сосудистые",symptoms:"Одышка, отёки ног, быстрая утомляемость, учащённое сердцебиение, кашель",treatment:"Диуретики, ингибиторы АПФ, бета-блокаторы, сердечные гликозиды",doctor:"Кардиолог"},
+            {id:7,name:"Варикозное расширение вен",category:"Сердечно-сосудистые",symptoms:"Расширение и деформация вен ног, тяжесть в ногах, отёки, судороги",treatment:"Компрессионный трикотаж, венотоники, склеротерапия, хирургическое лечение",doctor:"Флеболог, сосудистый хирург"},
+            {id:8,name:"Тромбофлебит",category:"Сердечно-сосудистые",symptoms:"Боль, покраснение и уплотнение по ходу вены, повышение температуры, отёк",treatment:"Антикоагулянты, НПВП, компрессионная терапия, при необходимости - операция",doctor:"Флеболог, сосудистый хирург"},
+            {id:9,name:"Атеросклероз",category:"Сердечно-сосудистые",symptoms:"Боль при ходьбе, онемение конечностей, холодные конечности, трофические язвы",treatment:"Статины, антиагреганты, сосудорасширяющие препараты, диета",doctor:"Кардиолог, сосудистый хирург"},
+            {id:10,name:"Гипотония",category:"Сердечно-сосудистые",symptoms:"Пониженное артериальное давление, головокружение, слабость, обмороки, сонливость",treatment:"Адаптогены, тонизирующие средства, кофеин, коррекция режима дня",doctor:"Кардиолог, терапевт"},
+            {id:11,name:"Бронхиальная астма",category:"Органы дыхания",symptoms:"Приступы удушья, одышка, свистящие хрипы, кашель, ощущение стеснения в груди",treatment:"Ингаляционные кортикостероиды, бронходилататоры, антилейкотриеновые препараты",doctor:"Пульмонолог, аллерголог"},
+            {id:12,name:"Пневмония",category:"Органы дыхания",symptoms:"Высокая температура, кашель с мокротой, боль в груди, одышка, слабость",treatment:"Антибиотики, муколитики, жаропонижающие, кислородотерапия",doctor:"Пульмонолог, терапевт"},
+            {id:13,name:"Бронхит",category:"Органы дыхания",symptoms:"Кашель с мокротой, субфебрильная температура, слабость, одышка",treatment:"Муколитики, бронхолитики, при бактериальном - антибиотики",doctor:"Пульмонолог, терапевт"},
+            {id:14,name:"ХОБЛ",category:"Органы дыхания",symptoms:"Хронический кашель, одышка, мокрота, свистящее дыхание",treatment:"Бронходилататоры, ингаляционные кортикостероиды, кислородотерапия",doctor:"Пульмонолог"},
+            {id:15,name:"Плеврит",category:"Органы дыхания",symptoms:"Боль в груди при дыхании, сухой кашель, одышка, повышение температуры",treatment:"Антибиотики, НПВП, пункция плевральной полости",doctor:"Пульмонолог, хирург"},
+            {id:16,name:"Туберкулёз лёгких",category:"Органы дыхания",symptoms:"Длительный кашель, кровохарканье, ночная потливость, субфебрильная температура, потеря веса",treatment:"Противотуберкулёзные препараты (изониазид, рифампицин), длительная терапия",doctor:"Фтизиатр"},
+            {id:17,name:"Грипп",category:"Органы дыхания",symptoms:"Высокая температура, боль в мышцах, головная боль, сухой кашель, насморк, слабость",treatment:"Противовирусные препараты, жаропонижающие, обильное питьё, постельный режим",doctor:"Терапевт, инфекционист"},
+            {id:18,name:"ОРВИ",category:"Органы дыхания",symptoms:"Насморк, чихание, боль в горле, кашель, субфебрильная температура",treatment:"Симптоматическое лечение, жаропонижающие, сосудосуживающие капли, обильное питьё",doctor:"Терапевт"},
+            {id:19,name:"Синусит",category:"Органы дыхания",symptoms:"Заложенность носа, головная боль, боль в области пазух, гнойные выделения",treatment:"Антибиотики, сосудосуживающие капли, промывание носа, при необходимости - пункция",doctor:"ЛОР"},
+            {id:20,name:"Гайморит",category:"Органы дыхания",symptoms:"Боль в области верхней челюсти и носа, заложенность носа, гнойные выделения, температура",treatment:"Антибиотики, промывание пазух, сосудосуживающие капли, при необходимости - пункция",doctor:"ЛОР"},
+            {id:21,name:"Фарингит",category:"Органы дыхания",symptoms:"Боль в горле, першение, сухой кашель, покраснение горла",treatment:"Полоскание горла, местные антисептики, при бактериальном - антибиотики",doctor:"ЛОР, терапевт"},
+            {id:22,name:"Ларингит",category:"Органы дыхания",symptoms:"Осиплость голоса, сухой кашель, першение в горле, боль при глотании",treatment:"Голосовой покой, ингаляции, местные антисептики, тёплое питьё",doctor:"ЛОР"},
+            {id:23,name:"Тонзиллит",category:"Органы дыхания",symptoms:"Боль в горле, увеличение миндалин, налёт на миндалинах, температура, увеличение лимфоузлов",treatment:"Антибиотики, полоскание горла, местные антисептики, при хроническом - тонзиллэктомия",doctor:"ЛОР"},
+            {id:24,name:"Эмфизема лёгких",category:"Органы дыхания",symptoms:"Одышка, увеличение грудной клетки, бочкообразная форма груди, цианоз",treatment:"Бронходилататоры, кислородотерапия, дыхательная гимнастика, отказ от курения",doctor:"Пульмонолог"},
+            {id:25,name:"Гастрит",category:"ЖКТ",symptoms:"Боль в верхней части живота, тошнота, рвота, изжога, снижение аппетита",treatment:"Диета, ингибиторы протонной помпы, антациды, при Helicobacter pylori - антибиотики",doctor:"Гастроэнтеролог"},
+            {id:26,name:"Язвенная болезнь желудка",category:"ЖКТ",symptoms:"Боль в животе после еды, изжога, тошнота, потеря веса, рвота",treatment:"Ингибиторы протонной помпы, антибиотики против H. pylori, диета, при осложнениях - операция",doctor:"Гастроэнтеролог, хирург"},
+            {id:27,name:"Язвенная болезнь двенадцатиперстной кишки",category:"ЖКТ",symptoms:"Боль в животе натощак и ночью, изжога, отрыжка, тошнота",treatment:"Ингибиторы протонной помпы, антибиотики, антациды, диета",doctor:"Гастроэнтеролог"},
+            {id:28,name:"Холецистит",category:"ЖКТ",symptoms:"Боль в правом подреберье, тошнота, рвота, горечь во рту, повышение температуры",treatment:"Антибиотики, спазмолитики, диета, при калькулёзном - холецистэктомия",doctor:"Гастроэнтеролог, хирург"},
+            {id:29,name:"Панкреатит",category:"ЖКТ",symptoms:"Опоясывающая боль в животе, тошнота, рвота, повышение температуры, нарушение стула",treatment:"Голод, холод, покой, ферменты, спазмолитики, при остром - госпитализация",doctor:"Гастроэнтеролог, хирург"},
+            {id:30,name:"Гепатит",category:"ЖКТ",symptoms:"Желтуха, боль в правом подреберье, тошнота, тёмная моча, светлый кал, слабость",treatment:"Противовирусные препараты (при вирусном), гепатопротекторы, диета, дезинтоксикация",doctor:"Гастроэнтеролог, инфекционист"},
+            {id:31,name:"Цирроз печени",category:"ЖКТ",symptoms:"Желтуха, увеличение живота, отёки, кровоточивость, спутанность сознания",treatment:"Гепатопротекторы, мочегонные, диета, при необходимости - трансплантация печени",doctor:"Гастроэнтеролог, гепатолог"},
+            {id:32,name:"Аппендицит",category:"ЖКТ",symptoms:"Боль в правой нижней части живота, тошнота, рвота, повышение температуры",treatment:"Экстренное хирургическое удаление аппендикса",doctor:"Хирург"},
+            {id:33,name:"Кишечная непроходимость",category:"ЖКТ",symptoms:"Сильная боль в животе, вздутие, отсутствие стула и газов, рвота",treatment:"Экстренная госпитализация, при необходимости - операция",doctor:"Хирург"},
+            {id:34,name:"Колит",category:"ЖКТ",symptoms:"Боль в животе, диарея, кровь в стуле, вздутие, тенезмы",treatment:"Антибиотики, противовоспалительные, диета, пробиотики",doctor:"Гастроэнтеролог"},
+            {id:35,name:"Синдром раздражённого кишечника",category:"ЖКТ",symptoms:"Боль в животе, вздутие, чередование запоров и диареи, слизь в стуле",treatment:"Диета, спазмолитики, пробиотики, антидепрессанты, психотерапия",doctor:"Гастроэнтеролог"},
+            {id:36,name:"Геморрой",category:"ЖКТ",symptoms:"Кровь при дефекации, боль и зуд в области заднего прохода, выпадение узлов",treatment:"Свечи и мази, склеротерапия, лигирование, при необходимости - геморроидэктомия",doctor:"Проктолог"},
+            {id:37,name:"ГЭРБ",category:"ЖКТ",symptoms:"Изжога, отрыжка кислым, боль за грудиной, кашель, осиплость",treatment:"Ингибиторы протонной помпы, антациды, прокинетики, диета",doctor:"Гастроэнтеролог"},
+            {id:38,name:"Дисбактериоз кишечника",category:"ЖКТ",symptoms:"Вздутие живота, диарея, запор, урчание, неприятный запах изо рта",treatment:"Пробиотики, пребиотики, диета, лечение основного заболевания",doctor:"Гастроэнтеролог"},
+            {id:39,name:"Желчекаменная болезнь",category:"ЖКТ",symptoms:"Боль в правом подреберье, тошнота, горечь во рту, желтуха при закупорке протока",treatment:"Спазмолитики, урсодезоксихолевая кислота, при необходимости - холецистэктомия",doctor:"Гастроэнтеролог, хирург"},
+            {id:40,name:"Дивертикулит",category:"ЖКТ",symptoms:"Боль в левой нижней части живота, повышение температуры, нарушение стула",treatment:"Антибиотики, диета, при осложнениях - хирургическое лечение",doctor:"Гастроэнтеролог, хирург"},
+            {id:41,name:"Сахарный диабет 1 типа",category:"Эндокринные",symptoms:"Повышенная жажда, учащённое мочеиспускание, повышенный аппетит, потеря веса, слабость",treatment:"Инсулинотерапия, контроль уровня глюкозы, диета, физическая активность",doctor:"Эндокринолог"},
+            {id:42,name:"Сахарный диабет 2 типа",category:"Эндокринные",symptoms:"Жажда, учащённое мочеиспускание, усталость, затуманенное зрение, медленное заживление ран",treatment:"Сахароснижающие препараты, инсулин, диета, физическая активность, контроль веса",doctor:"Эндокринолог"},
+            {id:43,name:"Гипотиреоз",category:"Эндокринные",symptoms:"Усталость, увеличение веса, зябкость, запоры, сухость кожи, депрессия",treatment:"Препараты гормонов щитовидной железы (левотироксин)",doctor:"Эндокринолог"},
+            {id:44,name:"Гипертиреоз",category:"Эндокринные",symptoms:"Похудение, учащённое сердцебиение, потливость, раздражительность, дрожь в руках",treatment:"Тиреостатики, радиоактивный йод, при необходимости - операция",doctor:"Эндокринолог"},
+            {id:45,name:"Узловой зоб",category:"Эндокринные",symptoms:"Увеличение щитовидной железы, затруднённое глотание, осиплость голоса, ощущение кома в горле",treatment:"Наблюдение, гормоны щитовидной железы, при необходимости - операция",doctor:"Эндокринолог, эндокринный хирург"},
+            {id:46,name:"Тиреоидит Хашимото",category:"Эндокринные",symptoms:"Увеличение щитовидной железы, усталость, увеличение веса, зябкость, запоры",treatment:"Препараты гормонов щитовидной железы",doctor:"Эндокринолог"},
+            {id:47,name:"Ожирение",category:"Эндокринные",symptoms:"Избыточная масса тела, одышка, повышенное артериальное давление, боли в суставах",treatment:"Диета, физическая активность, медикаментозное лечение, бариатрическая хирургия",doctor:"Эндокринолог, диетолог"},
+            {id:48,name:"Подагра",category:"Эндокринные",symptoms:"Острая боль, покраснение и отёк сустава (часто большого пальца ноги), тофусы",treatment:"НПВП, колхицин, аллопуринол, диета с ограничением пуринов",doctor:"Ревматолог, эндокринолог"},
+            {id:49,name:"Мигрень",category:"Неврологические",symptoms:"Сильная головная боль (часто односторонняя), тошнота, светобоязнь, звукобоязнь, аура",treatment:"Триптаны, НПВП, профилактические препараты (бета-блокаторы, антидепрессанты)",doctor:"Невролог"},
+            {id:50,name:"Головная боль напряжения",category:"Неврологические",symptoms:"Давящая головная боль (как обруч), умеренная интенсивность, не усиливается при нагрузке",treatment:"НПВП, миорелаксанты, антидепрессанты, коррекция режима, психотерапия",doctor:"Невролог"},
+            {id:51,name:"Остеохондроз",category:"Неврологические",symptoms:"Боль в спине, шее, пояснице, онемение конечностей, ограничение подвижности",treatment:"НПВП, миорелаксанты, физиотерапия, ЛФК, массаж",doctor:"Невролог, ортопед"},
+            {id:52,name:"Грыжа межпозвоночного диска",category:"Неврологические",symptoms:"Сильная боль в спине, иррадиирующая в ногу/руку, онемение, слабость мышц",treatment:"НПВП, миорелаксанты, физиотерапия, блокады, при необходимости - операция",doctor:"Невролог, нейрохирург"},
+            {id:53,name:"Инсульт",category:"Неврологические",symptoms:"Внезапная слабость в половине тела, нарушение речи, асимметрия лица, нарушение координации",treatment:"Экстренная госпитализация, тромболизис, нейропротекция, реабилитация",doctor:"Невролог, реаниматолог"},
+            {id:54,name:"Эпилепсия",category:"Неврологические",symptoms:"Судорожные приступы, потеря сознания, подёргивания, аура, автоматизмы",treatment:"Противосудорожные препараты, кетогенная диета, при рефрактерной - операция",doctor:"Невролог-эпилептолог"},
+            {id:55,name:"Рассеянный склероз",category:"Неврологические",symptoms:"Нарушение зрения, слабость в конечностях, нарушение координации, онемение",treatment:"Иммуномодуляторы, кортикостероиды, симптоматическое лечение",doctor:"Невролог"},
+            {id:56,name:"Болезнь Паркинсона",category:"Неврологические",symptoms:"Дрожание рук, замедленность движений, скованность мышц, нарушение походки",treatment:"Препараты леводопы, агонисты дофаминовых рецепторов, амантадин",doctor:"Невролог-паркинсонолог"},
+            {id:57,name:"Болезнь Альцгеймера",category:"Неврологические",symptoms:"Нарушение памяти, дезориентация, изменение личности, нарушение речи",treatment:"Ингибиторы холинэстеразы, мемантин, симптоматическое лечение",doctor:"Невролог, психиатр"},
+            {id:58,name:"Межрёберная невралгия",category:"Неврологические",symptoms:"Острая боль по ходу рёбер, усиливающаяся при дыхании, движении, кашле",treatment:"НПВП, витамины группы B, миорелаксанты, физиотерапия",doctor:"Невролог"},
+            {id:59,name:"Невропатия лицевого нерва",category:"Неврологические",symptoms:"Асимметрия лица, невозможность закрыть глаз, опущение угла рта, нарушение вкуса",treatment:"Кортикостероиды, противовирусные, витамины группы B, физиотерапия",doctor:"Невролог"},
+            {id:60,name:"Ишиас",category:"Неврологические",symptoms:"Боль по ходу седалищного нерва (ягодица, задняя поверхность ноги), онемение",treatment:"НПВП, миорелаксанты, физиотерапия, ЛФК, блокады",doctor:"Невролог"},
+            {id:61,name:"Цистит",category:"Мочеполовая система",symptoms:"Частое и болезненное мочеиспускание, боль внизу живота, мутная моча",treatment:"Антибиотики, уросептики, обильное питьё, спазмолитики",doctor:"Уролог, гинеколог"},
+            {id:62,name:"Пиелонефрит",category:"Мочеполовая система",symptoms:"Высокая температура, боль в пояснице, частое мочеиспускание, озноб",treatment:"Антибиотики, уросептики, дезинтоксикация, противовоспалительные",doctor:"Уролог, нефролог"},
+            {id:63,name:"Мочекаменная болезнь",category:"Мочеполовая система",symptoms:"Сильная боль в пояснице (почечная колика), кровь в моче, частое мочеиспускание",treatment:"Спазмолитики, НПВП, литолитическая терапия, дистанционная литотрипсия, операция",doctor:"Уролог"},
+            {id:64,name:"Гломерулонефрит",category:"Мочеполовая система",symptoms:"Отёки, повышенное артериальное давление, кровь в моче, уменьшение количества мочи",treatment:"Кортикостероиды, иммуносупрессоры, диуретики, гипотензивные, диета",doctor:"Нефролог"},
+            {id:65,name:"Простатит",category:"Мочеполовая система",symptoms:"Боль в промежности, затруднённое мочеиспускание, частое мочеиспускание, повышение температуры",treatment:"Антибиотики, альфа-адреноблокаторы, НПВП, физиотерапия",doctor:"Уролог"},
+            {id:66,name:"Аденома простаты",category:"Мочеполовая система",symptoms:"Затруднённое мочеиспускание, частые позывы, слабая струя, ночное мочеиспускание",treatment:"Альфа-адреноблокаторы, ингибиторы 5-альфа-редуктазы, при необходимости - операция",doctor:"Уролог"},
+            {id:67,name:"Нефроптоз",category:"Мочеполовая система",symptoms:"Боль в пояснице при физической нагрузке, периодическое повышение давления",treatment:"Ношение бандажа, ЛФК, при осложнениях - хирургическая фиксация почки",doctor:"Уролог, нефролог"},
+            {id:68,name:"Уретрит",category:"Мочеполовая система",symptoms:"Жжение при мочеиспускании, выделения из уретры, частое мочеиспускание",treatment:"Антибиотики, противовоспалительные, местное лечение",doctor:"Уролог, гинеколог"},
+            {id:69,name:"Ревматоидный артрит",category:"Суставы",symptoms:"Боль и отёк суставов (чаще кистей), утренняя скованность, деформация суставов",treatment:"Базисные препараты, НПВП, кортикостероиды, биологическая терапия",doctor:"Ревматолог"},
+            {id:70,name:"Остеоартроз",category:"Суставы",symptoms:"Боль в суставах при нагрузке, хруст, ограничение подвижности, деформация",treatment:"НПВП, хондропротекторы, внутрисуставные инъекции, ЛФК, при тяжёлом - эндопротезирование",doctor:"Ортопед, ревматолог"},
+            {id:71,name:"Гонартроз",category:"Суставы",symptoms:"Боль в колене при ходьбе, хруст, отёк, ограничение сгибания",treatment:"НПВП, хондропротекторы, внутрисуставные инъекции, ортезы, эндопротезирование",doctor:"Ортопед"},
+            {id:72,name:"Коксартроз",category:"Суставы",symptoms:"Боль в паху и бедре, ограничение подвижности, хромота",treatment:"НПВП, хондропротекторы, ЛФК, при необходимости - эндопротезирование",doctor:"Ортопед"},
+            {id:73,name:"Бурсит",category:"Суставы",symptoms:"Боль, отёк и покраснение в области сустава, локальное повышение температуры",treatment:"Покой, НПВП, пункция бурсы, антибиотики при инфекционном",doctor:"Ортопед, хирург"},
+            {id:74,name:"Тендинит",category:"Суставы",symptoms:"Боль в области сухожилия при движении, отёк, покраснение",treatment:"Покой, НПВП, физиотерапия, при необходимости - иммобилизация",doctor:"Ортопед, травматолог"},
+            {id:75,name:"Подагрический артрит",category:"Суставы",symptoms:"Внезапная острая боль, покраснение и отёк сустава (чаще большого пальца ноги)",treatment:"НПВП, колхицин, аллопуринол, диета",doctor:"Ревматолог, эндокринолог"},
+            {id:76,name:"Болезнь Бехтерева",category:"Суставы",symptoms:"Боль и скованность в пояснице, ограничение подвижности позвоночника, сутулость",treatment:"НПВП, базисные препараты, биологическая терапия, ЛФК",doctor:"Ревматолог"},
+            {id:77,name:"Синовит",category:"Суставы",symptoms:"Отёк сустава, боль при движении, увеличение сустава, ограничение подвижности",treatment:"Покой, НПВП, пункция сустава, при инфекционном - антибиотики",doctor:"Ортопед, хирург"},
+            {id:78,name:"Экзема",category:"Дерматологические",symptoms:"Зуд, покраснение, пузырьки, мокнутие, шелушение кожи",treatment:"Кортикостероидные мази, антигистаминные, увлажняющие средства, диета",doctor:"Дерматолог"},
+            {id:79,name:"Псориаз",category:"Дерматологические",symptoms:"Красные бляшки с серебристыми чешуйками, зуд, шелушение",treatment:"Местные кортикостероиды, фототерапия, системные препараты, биологическая терапия",doctor:"Дерматолог"},
+            {id:80,name:"Контактный дерматит",category:"Дерматологические",symptoms:"Покраснение, зуд, пузырьки в месте контакта с раздражителем",treatment:"Устранение раздражителя, кортикостероидные мази, антигистаминные",doctor:"Дерматолог"},
+            {id:81,name:"Крапивница",category:"Дерматологические",symptoms:"Волдыри, зуд, покраснение кожи, отёк Квинке",treatment:"Антигистаминные, кортикостероиды, устранение аллергена",doctor:"Дерматолог, аллерголог"},
+            {id:82,name:"Акне",category:"Дерматологические",symptoms:"Комедоны, папулы, пустулы на лице и теле, жирная кожа",treatment:"Ретиноиды, антибиотики, местные препараты, гормональная терапия",doctor:"Дерматолог"},
+            {id:83,name:"Герпес",category:"Дерматологические",symptoms:"Пузырьки на губах или половых органах, зуд, жжение, боль",treatment:"Противовирусные препараты (ацикловир), местные мази",doctor:"Дерматолог, инфекционист"},
+            {id:84,name:"Грибок кожи",category:"Дерматологические",symptoms:"Зуд, шелушение, покраснение, изменение ногтей (ломкость, изменение цвета)",treatment:"Противогрибковые мази и таблетки, обработка обуви",doctor:"Дерматолог"},
+            {id:85,name:"Розацеа",category:"Дерматологические",symptoms:"Покраснение лица, сосудистые звёздочки, угри на лице",treatment:"Метронидазол, антибиотики, лазерное лечение, диета",doctor:"Дерматолог"},
+            {id:86,name:"Атопический дерматит",category:"Дерматологические",symptoms:"Зуд, сухость и покраснение кожи, высыпания, шелушение",treatment:"Увлажняющие средства, кортикостероидные мази, антигистаминные, диета",doctor:"Дерматолог, аллерголог"},
+            {id:87,name:"Чесотка",category:"Дерматологические",symptoms:"Сильный зуд (особенно ночью), чесоточные ходы, пузырьки между пальцами",treatment:"Скабициды (бензилбензоат, перметрин), обработка белья и одежды",doctor:"Дерматолог"},
+            {id:88,name:"Розовый лишай",category:"Дерматологические",symptoms:"Розовые пятна на теле, шелушение, умеренный зуд",treatment:"Антигистаминные, увлажняющие кремы, ограничение водных процедур",doctor:"Дерматолог"},
+            {id:89,name:"Эндометриоз",category:"Гинекологические",symptoms:"Боль внизу живота, обильные менструации, боль при половом акте, бесплодие",treatment:"Гормональная терапия, НПВП, при необходимости - лапароскопия",doctor:"Гинеколог"},
+            {id:90,name:"Миома матки",category:"Гинекологические",symptoms:"Обильные менструации, боль внизу живота, учащённое мочеиспускание, бесплодие",treatment:"Гормональная терапия, при необходимости - миомэктомия, эмболизация артерий",doctor:"Гинеколог"},
+            {id:91,name:"Поликистоз яичников",category:"Гинекологические",symptoms:"Нерегулярный менструальный цикл, избыточный вес, акне, избыточное оволосение",treatment:"Гормональные контрацептивы, метформин, при планировании беременности - стимуляция",doctor:"Гинеколог-эндокринолог"},
+            {id:92,name:"Кандидоз (молочница)",category:"Гинекологические",symptoms:"Зуд и жжение в области половых органов, творожистые выделения, боль при половом акте",treatment:"Противогрибковые препараты (флуконазол, клотримазол), свечи",doctor:"Гинеколог"},
+            {id:93,name:"Вагинит",category:"Гинекологические",symptoms:"Выделения из влагалища, зуд, жжение, боль при половом акте и мочеиспускании",treatment:"Антибиотики, противогрибковые, местные антисептики, свечи",doctor:"Гинеколог"},
+            {id:94,name:"Сальпингоофорит",category:"Гинекологические",symptoms:"Боль внизу живота, повышение температуры, выделения из влагалища, нарушение цикла",treatment:"Антибиотики, противовоспалительные, физиотерапия",doctor:"Гинеколог"},
+            {id:95,name:"Эрозия шейки матки",category:"Гинекологические",symptoms:"Выделения из влагалища, контактные кровотечения после полового акта",treatment:"Наблюдение, при необходимости - прижигание, криодеструкция, лазер",doctor:"Гинеколог"},
+            {id:96,name:"Мастопатия",category:"Гинекологические",symptoms:"Уплотнения и боль в молочных железах, выделения из сосков",treatment:"Гормональная терапия, витамины, при необходимости - операция",doctor:"Гинеколог, маммолог"},
+            {id:97,name:"Ветряная оспа",category:"Инфекционные",symptoms:"Высокая температура, характерная пузырьковая сыпь по всему телу, зуд",treatment:"Противовирусные, антисептическая обработка сыпи, антигистаминные",doctor:"Инфекционист"},
+            {id:98,name:"Корь",category:"Инфекционные",symptoms:"Высокая температура, кашель, конъюнктивит, характерная пятнистая сыпь",treatment:"Симптоматическое лечение, витамин A, при осложнениях - антибиотики",doctor:"Инфекционист"},
+            {id:99,name:"Краснуха",category:"Инфекционные",symptoms:"Умеренная температура, сыпь на лице и теле, увеличение лимфоузлов",treatment:"Симптоматическое лечение, покой, обильное питьё",doctor:"Инфекционист"},
+            {id:100,name:"Скарлатина",category:"Инфекционные",symptoms:"Высокая температура, боль в горле, мелкоточечная сыпь, малиновый язык",treatment:"Антибиотики (пенициллины), антигистаминные, полоскание горла",doctor:"Инфекционист, педиатр"},
+            {id:101,name:"Коклюш",category:"Инфекционные",symptoms:"Спазматический кашель, свистящий вдох (реприз), рвота после кашля",treatment:"Антибиотики, противокашлевые, кислородотерапия при тяжёлом течении",doctor:"Инфекционист, педиатр"},
+            {id:102,name:"Паротит (свинка)",category:"Инфекционные",symptoms:"Увеличение и боль околоушных слюнных желёз, температура, боль при жевании",treatment:"Покой, обильное питьё, жаропонижающие, сухой тепло на область желёз",doctor:"Инфекционист"},
+            {id:103,name:"Дизентерия",category:"Инфекционные",symptoms:"Диарея с кровью и слизью, боль внизу живота, тенезмы, повышение температуры",treatment:"Антибиотики, регидратация, сорбенты, диета",doctor:"Инфекционист"},
+            {id:104,name:"Сальмонеллёз",category:"Инфекционные",symptoms:"Диарея, рвота, повышение температуры, боль в животе, обезвоживание",treatment:"Регидратация, антибиотики при тяжёлом течении, сорбенты, диета",doctor:"Инфекционист"},
+            {id:105,name:"Ботулизм",category:"Инфекционные",symptoms:"Нарушение зрения, затруднение глотания и дыхания, мышечная слабость, рвота",treatment:"Экстренная госпитализация, противоботулиническая сыворотка, ИВЛ",doctor:"Инфекционист, реаниматолог"},
+            {id:106,name:"Столбняк",category:"Инфекционные",symptoms:"Спазм жевательных мышц (тризм), судороги, ригидность мышц, боль",treatment:"Экстренная госпитализация, противостолбнячная сыворотка, миорелаксанты, ИВЛ",doctor:"Инфекционист, реаниматолог"},
+            {id:107,name:"Бешенство",category:"Инфекционные",symptoms:"Водобоязнь, светобоязнь, возбуждение, спазм глотательных мышц, агрессия",treatment:"Экстренная вакцинация после укуса, после начала симптомов - только симптоматическое",doctor:"Инфекционист, реаниматолог"},
+            {id:108,name:"Болезнь Лайма",category:"Инфекционные",symptoms:"Кольцевидная эритема в месте укуса клеща, температура, головная боль, боль в суставах",treatment:"Антибиотики (доксициклин, амоксициллин), НПВП",doctor:"Инфекционист"},
+            {id:109,name:"ВИЧ-инфекция",category:"Инфекционные",symptoms:"Длительная лихорадка, увеличение лимфоузлов, потеря веса, ночная потливость, диарея",treatment:"Антиретровирусная терапия (АРТ), профилактика оппортунистических инфекций",doctor:"Инфекционист"},
+            {id:110,name:"Инфекционный мононуклеоз",category:"Инфекционные",symptoms:"Высокая температура, боль в горле, увеличение лимфоузлов, печени и селезёнки",treatment:"Симптоматическое лечение, покой, при необходимости - кортикостероиды",doctor:"Инфекционист, терапевт"},
+            {id:111,name:"Близорукость (миопия)",category:"Офтальмологические",symptoms:"Нечёткое зрение на расстоянии, прищуривание, головная боль, утомляемость глаз",treatment:"Очки, контактные линзы, лазерная коррекция, упражнения для глаз",doctor:"Офтальмолог"},
+            {id:112,name:"Дальнозоркость",category:"Офтальмологические",symptoms:"Нечёткое зрение вблизи, усталость глаз при чтении, головная боль",treatment:"Очки, контактные линзы, лазерная коррекция",doctor:"Офтальмолог"},
+            {id:113,name:"Глаукома",category:"Офтальмологические",symptoms:"Постепенное сужение поля зрения, боль в глазу, радужные круги перед глазами",treatment:"Глазные капли, снижающие внутриглазное давление, лазерное лечение, операция",doctor:"Офтальмолог"},
+            {id:114,name:"Катаракта",category:"Офтальмологические",symptoms:"Постепенное снижение зрения, нечёткость изображения, двоение, чувствительность к свету",treatment:"Хирургическая замена хрусталика (факоэмульсификация)",doctor:"Офтальмолог"},
+            {id:115,name:"Конъюнктивит",category:"Офтальмологические",symptoms:"Покраснение глаз, слезотечение, зуд, гнойные выделения, ощущение песка в глазах",treatment:"Антибактериальные капли/мази, противовирусные, антигистаминные",doctor:"Офтальмолог"},
+            {id:116,name:"Дегенерация макулы",category:"Офтальмологические",symptoms:"Нечёткость центрального зрения, искажение прямых линий, трудность при чтении",treatment:"Антиоксиданты, внутрит стекловидные инъекции, лазерное лечение",doctor:"Офтальмолог"},
+            {id:117,name:"Синдром сухого глаза",category:"Офтальмологические",symptoms:"Сухость, жжение, ощущение инородного тела в глазу, покраснение, слезотечение",treatment:"Искусственная слеза, увлажняющие капли, при необходимости - противовоспалительные",doctor:"Офтальмолог"},
+            {id:118,name:"Косоглазие",category:"Офтальмологические",symptoms:"Отклонение одного или обоих глаз, двоение, снижение зрения в косящем глазу",treatment:"Очки, окклюдер, ортоптическое лечение, операция",doctor:"Офтальмолог"},
+            {id:119,name:"Отит",category:"ЛОР-заболевания",symptoms:"Боль в ухе, снижение слуха, повышение температуры, выделения из уха",treatment:"Антибиотики, ушные капли, обезболивающие, при необходимости - парацентез",doctor:"ЛОР"},
+            {id:120,name:"Тугоухость",category:"ЛОР-заболевания",symptoms:"Снижение слуха, шум в ушах, переспрашивание, необходимость увеличивать громкость",treatment:"Слуховой аппарат, кохлеарный имплант, лечение основного заболевания",doctor:"ЛОР, сурдолог"},
+            {id:121,name:"Отосклероз",category:"ЛОР-заболевания",symptoms:"Постепенное снижение слуха, шум в ушах, боль в ухе",treatment:"Слуховой аппарат, операция (стапедопластика)",doctor:"ЛОР"},
+            {id:122,name:"Болезнь Меньера",category:"ЛОР-заболевания",symptoms:"Головокружение, шум в ухе, снижение слуха, ощущение заложенности уха",treatment:"Бетагистин, мочегонные, противорвотные, при необходимости - операция",doctor:"ЛОР, невролог"},
+            {id:123,name:"Хронический тонзиллит",category:"ЛОР-заболевания",symptoms:"Частые ангины, неприятный запах изо рта, увеличенные миндалины, пробки в миндалинах",treatment:"Полоскание горла, промывание миндалин, при неэффективности - тонзиллэктомия",doctor:"ЛОР"},
+            {id:124,name:"Полипы носа",category:"ЛОР-заболевания",symptoms:"Заложенность носа, снижение обоняния, гнусавость, храп",treatment:"Кортикостероидные спреи, при необходимости - полипэктомия",doctor:"ЛОР"},
+            {id:125,name:"Искривление носовой перегородки",category:"ЛОР-заболевания",symptoms:"Заложенность одной половины носа, храп, головная боль, частые носовые кровотечения",treatment:"Хирургическая коррекция (септопластика)",doctor:"ЛОР"},
+            {id:126,name:"Носовое кровотечение",category:"ЛОР-заболевания",symptoms:"Выделение крови из носа, слабость, головокружение",treatment:"Прижатие крыла носа, тампонада носа, прижигание сосуда, лечение причины",doctor:"ЛОР, терапевт"},
+            {id:127,name:"Кариес",category:"Стоматологические",symptoms:"Боль при употреблении сладкого, холодного, тёмные пятна на зубах, неприятный запах",treatment:"Пломбирование, профессиональная гигиена, реминерализация",doctor:"Стоматолог"},
+            {id:128,name:"Пульпит",category:"Стоматологические",symptoms:"Сильная самопроизвольная боль в зубе, усиливающаяся ночью, реакция на холодное/горячее",treatment:"Эндодонтическое лечение (удаление пульпы, пломбирование каналов)",doctor:"Стоматолог-эндодонтист"},
+            {id:129,name:"Пародонтит",category:"Стоматологические",symptoms:"Кровоточивость дёсен, обнажение шеек зубов, подвижность зубов, неприятный запах",treatment:"Профессиональная чистка, кюретаж, шинирование, при необходимости - удаление зубов",doctor:"Стоматолог-пародонтолог"},
+            {id:130,name:"Гингивит",category:"Стоматологические",symptoms:"Кровоточивость и покраснение дёсен, боль при чистке зубов, неприятный запах",treatment:"Профессиональная гигиена, полоскания антисептиками, противовоспалительные гели",doctor:"Стоматолог"},
+            {id:131,name:"Стоматит",category:"Стоматологические",symptoms:"Язвочки на слизистой рта, боль при еде, покраснение, неприятный запах",treatment:"Антисептические полоскания, местные анестетики, противовирусные/противогрибковые",doctor:"Стоматолог"},
+            {id:132,name:"Периодонтит",category:"Стоматологические",symptoms:"Боль при накусывании, ощущение выросшего зуба, подвижность зуба, свищ",treatment:"Эндодонтическое лечение, антибиотикотерапия, при необходимости - удаление",doctor:"Стоматолог"},
+            {id:133,name:"Депрессия",category:"Психические",symptoms:"Пониженное настроение, потеря интереса, нарушение сна, аппетита, усталость, мысли о смерти",treatment:"Антидепрессанты, психотерапия, физическая активность, социальная поддержка",doctor:"Психиатр, психотерапевт"},
+            {id:134,name:"Тревожное расстройство",category:"Психические",symptoms:"Постоянное беспокойство, напряжение, нарушение сна, учащённое сердцебиение, потливость",treatment:"Антидепрессанты, анксиолитики, психотерапия (КПТ), релаксация",doctor:"Психиатр, психотерапевт"},
+            {id:135,name:"Паническое расстройство",category:"Психические",symptoms:"Внезапные приступы паники, учащённое сердцебиение, страх смерти, потливость, дрожь",treatment:"Антидепрессанты, КПТ, дыхательные техники, релаксация",doctor:"Психиатр, психотерапевт"},
+            {id:136,name:"Бессонница",category:"Психические",symptoms:"Трудности с засыпанием, частые пробуждения, раннее пробуждение, дневная сонливость",treatment:"Гигиена сна, КПТ, мелатонин, при необходимости - снотворные",doctor:"Психотерапевт, сомнолог"},
+            {id:137,name:"Невроз",category:"Психические",symptoms:"Раздражительность, утомляемость, нарушение сна, тревога, вегетативные симптомы",treatment:"Психотерапия, антидепрессанты, анксиолитики, коррекция режима",doctor:"Психиатр, психотерапевт"},
+            {id:138,name:"Шизофрения",category:"Психические",symptoms:"Бред, галлюцинации, нарушение мышления, социальная изоляция, апатия",treatment:"Антипсихотики, психотерапия, социальная реабилитация",doctor:"Психиатр"},
+            {id:139,name:"Биполярное расстройство",category:"Психические",symptoms:"Чередование периодов мании (эйфория, гиперактивность) и депрессии",treatment:"Нормотимики, антипсихотики, психотерапия",doctor:"Психиатр"},
+            {id:140,name:"ОКР",category:"Психические",symptoms:"Навязчивые мысли (обсессии) и действия (компульсии), тревога",treatment:"Антидепрессанты (СИОЗС), КПТ, экспозиционная терапия",doctor:"Психиатр, психотерапевт"},
+            {id:141,name:"ПТСР",category:"Психические",symptoms:"Флешбеки, кошмары, избегание, гипервозбудимость, тревога после травмы",treatment:"КПТ, EMDR-терапия, антидепрессанты, групповая терапия",doctor:"Психиатр, психотерапевт"},
+            {id:142,name:"Перелом",category:"Травмы",symptoms:"Боль, отёк, деформация, нарушение функции, крепитация, патологическая подвижность",treatment:"Иммобилизация, репозиция, гипс, при необходимости - остеосинтез, реабилитация",doctor:"Травматолог-ортопед"},
+            {id:143,name:"Вывих",category:"Травмы",symptoms:"Боль, деформация сустава, невозможность движений, пружинящая фиксация",treatment:"Закрытое/открытое вправление, иммобилизация, реабилитация",doctor:"Травматолог"},
+            {id:144,name:"Растяжение связок",category:"Травмы",symptoms:"Боль, отёк, кровоподтёк, ограничение движений в суставе",treatment:"Покой, лёд, компрессия, возвышенное положение, НПВП, эластичный бинт",doctor:"Травматолог"},
+            {id:145,name:"Разрыв мениска",category:"Травмы",symptoms:"Боль в колене, отёк, блокада сустава, щелчки, нестабильность",treatment:"Покой, иммобилизация, артроскопическая операция, реабилитация",doctor:"Травматолог-ортопед"},
+            {id:146,name:"Сколиоз",category:"Ортопедические",symptoms:"Асимметрия спины, искривление позвоночника, нарушение осанки, боль в спине",treatment:"ЛФК, корсет, массаж, физиотерапия, при тяжёлом - операция",doctor:"Ортопед"},
+            {id:147,name:"Плоскостопие",category:"Ортопедические",symptoms:"Боль в стопах при ходьбе, быстрая утомляемость ног, деформация стопы",treatment:"Ортопедические стельки, ЛФК, массаж, удобная обувь",doctor:"Ортопед"},
+            {id:148,name:"Остеопороз",category:"Ортопедические",symptoms:"Частые переломы, боль в костях, уменьшение роста, сутулость",treatment:"Препараты кальция и витамина D, бисфосфонаты, ЛФК, диета",doctor:"Ортопед, эндокринолог"},
+            {id:149,name:"Пяточная шпора",category:"Ортопедические",symptoms:"Боль в пятке при ходьбе (особенно утром), ощущение гвоздя в пятке",treatment:"Ортопедические стельки, ударно-волновая терапия, НПВП, блокады",doctor:"Ортопед"},
+            {id:150,name:"Плечелопаточный периартрит",category:"Ортопедические",symptoms:"Боль в плече, ограничение движений в плечевом суставе, боль при отведении руки",treatment:"НПВП, физиотерапия, ЛФК, блокады, при необходимости - операция",doctor:"Ортопед, невролог"},
+            {id:151,name:"Железодефицитная анемия",category:"Гематологические",symptoms:"Бледность, слабость, головокружение, ломкость ногтей и волос, извращение вкуса",treatment:"Препараты железа, коррекция диеты, лечение причины кровопотери",doctor:"Терапевт, гематолог"},
+            {id:152,name:"B12-дефицитная анемия",category:"Гематологические",symptoms:"Слабость, жжение языка, онемение конечностей, бледность, нарушение походки",treatment:"Препараты витамина B12, лечение причины",doctor:"Терапевт, гематолог"},
+            {id:153,name:"Лейкоз",category:"Гематологические",symptoms:"Слабость, бледность, кровоточивость, частые инфекции, увеличение лимфоузлов",treatment:"Химиотерапия, лучевая терапия, трансплантация костного мозга",doctor:"Гематолог, онколог"},
+            {id:154,name:"Лимфаденит",category:"Хирургические",symptoms:"Увеличение и боль лимфатических узлов, повышение температуры, покраснение кожи над узлом",treatment:"Антибиотики, противовоспалительные, при гнойном - вскрытие и дренирование",doctor:"Хирург, терапевт"},
+            {id:155,name:"Сепсис",category:"Инфекционные",symptoms:"Высокая температура, озноб, учащённое дыхание и пульс, спутанность сознания",treatment:"Экстренная госпитализация, мощные антибиотики, инфузионная терапия, ИВЛ",doctor:"Реаниматолог, инфекционист"},
+            {id:156,name:"Аллергия",category:"Аллергологические",symptoms:"Чихание, зуд, слезотечение, кожная сыпь, отёк, в тяжёлых случаях - анафилактический шок",treatment:"Антигистаминные, кортикостероиды, адреналин при анафилаксии, АСИТ",doctor:"Аллерголог"},
+            {id:157,name:"Анафилактический шок",category:"Аллергологические",symptoms:"Резкое снижение давления, отёк гортани, затруднение дыхания, потеря сознания",treatment:"Экстренное введение адреналина, кортикостероидов, антигистаминных, ИВЛ",doctor:"Реаниматолог, аллерголог"},
+            {id:158,name:"Отёк Квинке",category:"Аллергологические",symptoms:"Внезапный отёк лица, губ, языка, гортани, затруднение дыхания",treatment:"Антигистаминные, кортикостероиды, адреналин, при отёке гортани - трахеостомия",doctor:"Аллерголог, реаниматолог"},
+            {id:159,name:"Обморок",category:"Неврологические",symptoms:"Внезапная кратковременная потеря сознания, бледность, холодный пот, слабость",treatment:"Уложить с приподнятыми ногами, обеспечить доступ воздуха, нашатырный спирт",doctor:"Терапевт, невролог"},
+            {id:160,name:"Термоневроз",category:"Неврологические",symptoms:"Длительная субфебрильная температура без причины, усталость, нарушение сна",treatment:"Коррекция режима, седативные, психотерапия, общеукрепляющие средства",doctor:"Невролог, терапевт"},
+            {id:161,name:"Синдром хронической усталости",category:"Другие",symptoms:"Постоянная усталость, нарушение сна, боль в мышцах, снижение концентрации, головная боль",treatment:"Коррекция режима, психотерапия, ЛФК, витамины, лечение сопутствующих заболеваний",doctor:"Терапевт, психотерапевт"},
+            {id:162,name:"Авитаминоз",category:"Другие",symptoms:"Сухость кожи, ломкость волос и ногтей, кровоточивость дёсен, слабость, снижение иммунитета",treatment:"Витаминные комплексы, коррекция диеты, лечение заболеваний ЖКТ",doctor:"Терапевт, диетолог"},
+            {id:163,name:"Обезвоживание",category:"Другие",symptoms:"Сухость во рту, жажда, уменьшение количества мочи, слабость, головокружение",treatment:"Регидратация (орально или внутривенно), лечение причины",doctor:"Терапевт, инфекционист"},
+            {id:164,name:"Переохлаждение",category:"Другие",symptoms:"Дрожь, бледность, сонливость, спутанность сознания, снижение температуры тела",treatment:"Постепенное согревание, тёплое питьё, при тяжёлом - экстренная госпитализация",doctor:"Терапевт, реаниматолог"},
+            {id:165,name:"Тепловой удар",category:"Другие",symptoms:"Высокая температура, головная боль, тошнота, рвота, потеря сознания, судороги",treatment:"Охлаждение, регидратация, при тяжёлом - экстренная госпитализация",doctor:"Терапевт, реаниматолог"},
+            {id:166,name:"Ожог",category:"Травмы",symptoms:"Покраснение, боль, пузыри, при глубоких - некроз тканей, шок при обширных",treatment:"Охлаждение, антисептики, повязки, при обширных - госпитализация, инфузионная терапия",doctor:"Травматолог, комбустиолог"},
+            {id:167,name:"Обморожение",category:"Травмы",symptoms:"Онемение, бледность, похолодание конечностей, пузыри, при глубоких - некроз",treatment:"Постепенное согревание, обезболивание, повязки, при тяжёлом - госпитализация",doctor:"Травматолог, хирург"},
+            {id:168,name:"Ушиб",category:"Травмы",symptoms:"Боль, отёк, кровоподтёк, ограничение функции",treatment:"Холод, покой, возвышенное положение, НПВП",doctor:"Травматолог"},
+            {id:169,name:"Сотрясение головного мозга",category:"Травмы",symptoms:"Потеря сознания, головная боль, головокружение, тошнота, рвота, амнезия",treatment:"Покой, наблюдение, симптоматическое лечение, исключение физических нагрузок",doctor:"Невролог, травматолог"},
+            {id:170,name:"Грыжа (брюшная)",category:"Хирургические",symptoms:"Выпячивание в области брюшной стенки, боль при нагрузке, вправляемость",treatment:"Ношение бандажа (временно), хирургическое лечение (герниопластика)",doctor:"Хирург"},
+            {id:171,name:"Варикоцеле",category:"Урологические",symptoms:"Увеличение мошонки, тяжесть и боль в мошонке, бесплодие",treatment:"Наблюдение, при бесплодии - хирургическое лечение",doctor:"Уролог-андролог"},
+            {id:172,name:"Гидроцеле",category:"Урологические",symptoms:"Увеличение мошонки, ощущение тяжести, безболезненность",treatment:"Наблюдение, при значительном увеличении - операция",doctor:"Уролог"},
+            {id:173,name:"Фимоз",category:"Урологические",symptoms:"Невозможность обнажить головку полового члена, боль, затруднение мочеиспускания",treatment:"Постепенное растягивание, при неэффективности - обрезание",doctor:"Уролог"},
+            {id:174,name:"Баланит",category:"Урологические",symptoms:"Покраснение и отёк головки, зуд, выделения, боль при мочеиспускании",treatment:"Гигиена, антисептические ванночки, противогрибковые/антибактериальные мази",doctor:"Уролог"},
+            {id:175,name:"Бартолинит",category:"Гинекологические",symptoms:"Боль и отёк в области входа во влагалище, повышение температуры, покраснение",treatment:"Антибиотики, при абсцедировании - вскрытие и дренирование",doctor:"Гинеколог"},
+            {id:176,name:"Вульвовагинит",category:"Гинекологические",symptoms:"Зуд и жжение в области наружных половых органов, выделения, покраснение",treatment:"Местное лечение (свечи, кремы), при необходимости - системные антибиотики",doctor:"Гинеколог"},
+            {id:177,name:"Аднексит",category:"Гинекологические",symptoms:"Боль внизу живота, повышение температуры, выделения, нарушение менструального цикла",treatment:"Антибиотики, противовоспалительные, физиотерапия",doctor:"Гинеколог"},
+            {id:178,name:"Метроэндометрит",category:"Гинекологические",symptoms:"Боль внизу живота, гнойные выделения из матки, повышение температуры, маточное кровотечение",treatment:"Антибиотики, сокращающие матку средства, дезинтоксикация",doctor:"Гинеколог"},
+            {id:179,name:"Токсикоз беременности",category:"Гинекологические",symptoms:"Тошнота, рвота, слюнотечение, снижение аппетита, слабость",treatment:"Диета, противорвотные, инфузионная терапия при тяжёлом течении",doctor:"Гинеколог-акушер"},
+            {id:180,name:"Преэклампсия",category:"Гинекологические",symptoms:"Повышенное давление, отёки, белок в моче, головная боль, нарушение зрения",treatment:"Гипотензивные, сульфат магния, при необходимости - родоразрешение",doctor:"Гинеколог-акушер, реаниматолог"},
+            {id:181,name:"Мастит",category:"Гинекологические",symptoms:"Боль и покраснение молочной железы, повышение температуры, уплотнение, гнойные выделения",treatment:"Антибиотики, сцеживание молока, при абсцессе - вскрытие",doctor:"Гинеколог, хирург"},
+            {id:182,name:"Лактостаз",category:"Гинекологические",symptoms:"Уплотнение и боль в молочной железе, затруднение оттока молока, температура",treatment:"Частое прикладывание к груди, массаж, тёплые компрессы",doctor:"Гинеколог-акушер"},
+            {id:183,name:"Синдром Дауна",category:"Генетические",symptoms:"Характерные черты лица, задержка развития, сниженный мышечный тонус, врождённые пороки",treatment:"Ранняя помощь, коррекционное обучение, лечение сопутствующих заболеваний",doctor:"Генетик, педиатр"},
+            {id:184,name:"Фенилкетонурия",category:"Генетические",symptoms:"Рвота, задержка развития, светлые волосы и кожа, судороги, специфический запах",treatment:"Строгая диета с ограничением фенилаланина с первых дней жизни",doctor:"Генетик, диетолог"},
+            {id:185,name:"Муковисцидоз",category:"Генетические",symptoms:"Хронический кашель, частые инфекции лёгких, нарушение пищеварения, задержка развития",treatment:"Ферменты, муколитики, антибиотики, дыхательная гимнастика, диета",doctor:"Генетик, пульмонолог"},
+            {id:186,name:"Гемофилия",category:"Генетические",symptoms:"Частые и длительные кровотечения, гематомы, кровоизлияния в суставы",treatment:"Заместительная терапия факторами свёртывания, гемостатики",doctor:"Гематолог, генетик"},
+            {id:187,name:"Системная красная волчанка",category:"Ревматологические",symptoms:"Сыпь на лице в виде бабочки, боль в суставах, поражение почек, фотосенсибилизация",treatment:"Кортикостероиды, иммуносупрессоры, гидроксихлорохин",doctor:"Ревматолог"},
+            {id:188,name:"Склеродермия",category:"Ревматологические",symptoms:"Уплотнение и утолщение кожи, феномен Рейно, боль в суставах, поражение внутренних органов",treatment:"Иммуносупрессоры, сосудорасширяющие, кортикостероиды",doctor:"Ревматолог"},
+            {id:189,name:"Васкулит",category:"Ревматологические",symptoms:"Сыпь (геморрагическая), боль в суставах, поражение почек, неврологические симптомы",treatment:"Кортикостероиды, иммуносупрессоры, плазмаферез",doctor:"Ревматолог"},
+            {id:190,name:"Синдром Рейно",category:"Ревматологические",symptoms:"Побеление и онемение пальцев на холоде или при стрессе, затем посинение и покраснение",treatment:"Сосудорасширяющие, блокаторы кальциевых каналов, избегание холода",doctor:"Ревматолог, сосудистый хирург"},
+            {id:191,name:"Фибромиалгия",category:"Ревматологические",symptoms:"Хроническая широко распространённая боль, усталость, нарушение сна, депрессия",treatment:"Антидепрессанты, обезболивающие, ЛФК, когнитивно-поведенческая терапия",doctor:"Ревматолог, невролог"},
+            {id:192,name:"Саркоидоз",category:"Пульмонологические",symptoms:"Увеличение внутригрудных лимфоузлов, кашель, одышка, усталость, поражение кожи и глаз",treatment:"Кортикостероиды, иммуносупрессоры, наблюдение при лёгком течении",doctor:"Пульмонолог"},
+            {id:193,name:"Синдром Шегрена",category:"Ревматологические",symptoms:"Сухость глаз и полости рта, увеличение околоушных желёз, боль в суставах",treatment:"Искусственная слеза, слюнозаменители, пилокарпин, иммуносупрессоры",doctor:"Ревматолог"},
+            {id:194,name:"Болезнь Крона",category:"ЖКТ",symptoms:"Диарея, боль в животе, потеря веса, кровь в стуле, повышение температуры",treatment:"Противовоспалительные, иммуносупрессоры, биологическая терапия, при осложнениях - операция",doctor:"Гастроэнтеролог"},
+            {id:195,name:"Неспецифический язвенный колит",category:"ЖКТ",symptoms:"Диарея с кровью и слизью, боль в животе, тенезмы, лихорадка",treatment:"Противовоспалительные (месалазин), кортикостероиды, иммуносупрессоры, биопрепараты",doctor:"Гастроэнтеролог"},
+            {id:196,name:"Целиакия",category:"ЖКТ",symptoms:"Диарея, вздутие живота, потеря веса, анемия, задержка развития у детей",treatment:"Безглютеновая диета (навсегда), восполнение дефицитов витаминов",doctor:"Гастроэнтеролог, диетолог"},
+            {id:197,name:"Болезнь Грейвса",category:"Эндокринные",symptoms:"Пучеглазие (экзофтальм), сердцебиение, потеря веса, потливость, увеличение щитовидной железы",treatment:"Тиреостатики, радиоактивный йод, бета-блокаторы, при необходимости - операция",doctor:"Эндокринолог"},
+            {id:198,name:"Синдром Кушинга",category:"Эндокринные",symptoms:"Ожирение с отложением жира на лице и туловище, стрии, повышение давления, остеопороз",treatment:"Лечение причины (удаление опухоли, снижение дозы кортикостероидов), препараты",doctor:"Эндокринолог, нейрохирург"},
+            {id:199,name:"Болезнь Аддисона",category:"Эндокринные",symptoms:"Слабость, потеря веса, гиперпигментация, снижение давления, тяга к солёному",treatment:"Заместительная гормональная терапия (гидрокортизон, флудрокортизон)",doctor:"Эндокринолог"},
+            {id:200,name:"Пролактинома",category:"Эндокринные",symptoms:"Нарушение менструального цикла, галакторея, снижение либидо, головная боль, нарушение зрения",treatment:"Агонисты дофамина (каберголин, бромокриптин), при неэффективности - операция",doctor:"Эндокринолог, нейрохирург"},
+            {id:201,name:"Гигантизм",category:"Эндокринные",symptoms:"Чрезмерно высокий рост, большие кисти и стопы, головная боль, нарушение зрения",treatment:"Аналоги соматостатина, агонисты дофамина, хирургическое лечение",doctor:"Эндокринолог, нейрохирург"},
+            {id:202,name:"Акромегалия",category:"Эндокринные",symptoms:"Увеличение кистей, стоп, нижней челюсти, головная боль, боль в суставах, потливость",treatment:"Аналоги соматостатина, агонисты дофамина, хирургическое лечение",doctor:"Эндокринолог, нейрохирург"},
+            {id:203,name:"Нефротический синдром",category:"Мочеполовая система",symptoms:"Массивные отёки, белок в моче, снижение белка в крови, повышенный холестерин",treatment:"Кортикостероиды, диуретики, диета с ограничением соли и белка",doctor:"Нефролог"},
+            {id:204,name:"Хроническая болезнь почек",category:"Мочеполовая система",symptoms:"Слабость, отёки, повышенное давление, тошнота, кожный зуд, снижение количества мочи",treatment:"Контроль давления, диета, при терминальной стадии - диализ, трансплантация",doctor:"Нефролог"},
+            {id:205,name:"Эректильная дисфункция",category:"Урологические",symptoms:"Недостаточная эрекция, преждевременная эякуляция, снижение либидо",treatment:"Ингибиторы ФДЭ-5 (силденафил), гормональная терапия, психотерапия",doctor:"Уролог-андролог"},
+            {id:206,name:"Вульводиния",category:"Гинекологические",symptoms:"Хроническая боль в области наружных половых органов, жжение, боль при половом акте",treatment:"Местные анестетики, антидепрессанты, антиконвульсанты, психотерапия",doctor:"Гинеколог"},
+            {id:207,name:"Дисменорея",category:"Гинекологические",symptoms:"Сильная боль при менструации, тошнота, головная боль, слабость",treatment:"НПВП, гормональные контрацептивы, спазмолитики, магний",doctor:"Гинеколог"},
+            {id:208,name:"ПМС",category:"Гинекологические",symptoms:"Раздражительность, нагрубание молочных желёз, головная боль, отёки, депрессия перед менструацией",treatment:"КОК, антидепрессанты, магний, диуретики, коррекция образа жизни",doctor:"Гинеколог"},
+            {id:209,name:"Бесплодие",category:"Гинекологические",symptoms:"Отсутствие беременности при регулярной половой жизни без контрацепции в течение 1 года",treatment:"Стимуляция овуляции, ВРТ (ЭКО, ИКСИ), хирургическое лечение, гормональная терапия",doctor:"Репродуктолог, гинеколог"},
+            {id:210,name:"Гастродуоденит",category:"ЖКТ",symptoms:"Боль в верхней части живота, тошнота, изжога, нарушение аппетита, отрыжка",treatment:"Диета, ингибиторы протонной помпы, антациды, лечение H. pylori",doctor:"Гастроэнтеролог"}
+        ];
+
+        // ===== YES/NO DIAGNOSTIC TREE =====
+        const diagnosticTree = {
+            q1: { question: "У вас повышена температура (выше 37.5°C)?", yes: "q2", no: "q5" },
+            q2: { question: "Температура выше 38.5°C?", yes: "q3", no: "q4" },
+            q3: { question: "Есть ли у вас сильная боль в мышцах и головная боль?", yes: "result_flu", no: "q6" },
+            q4: { question: "Есть ли у вас насморк и боль в горле?", yes: "result_orvi", no: "q6" },
+            q5: { question: "Беспокоит ли вас головная боль?", yes: "q7", no: "q10" },
+            q6: { question: "Есть ли у вас кашель?", yes: "q8", no: "q9" },
+            q7: { question: "Головная боль односторонняя, сопровождается тошнотой или светобоязнью?", yes: "result_migraine", no: "q7b" },
+            q7b: { question: "Головная боль давящая, как обруч, умеренная по интенсивности?", yes: "result_tension_headache", no: "q7c" },
+            q7c: { question: "Головная боль сопровождается повышенным артериальным давлением?", yes: "result_hypertension", no: "q7d" },
+            q7d: { question: "Есть ли заложенность носа и боль в области пазух?", yes: "result_sinusitis", no: "result_unknown_headache" },
+            q8: { question: "Кашель сопровождается высокой температурой и болью в груди?", yes: "result_pneumonia", no: "q8b" },
+            q8b: { question: "Есть ли приступы удушья или свистящие хрипы?", yes: "result_asthma", no: "q8c" },
+            q8c: { question: "Кашель длится более 3 недель и вы курите?", yes: "result_copd", no: "q8d" },
+            q8d: { question: "Кашель с мокротой и субфебрильной температурой?", yes: "result_bronchitis", no: "result_unknown_cough" },
+            q9: { question: "Беспокоит ли вас боль в груди?", yes: "q11", no: "q14" },
+            q10: { question: "Беспокоит ли вас боль в животе?", yes: "q15", no: "q20" },
+            q11: { question: "Боль давящая за грудиной, отдающая в левую руку или челюсть?", yes: "result_angina", no: "q11b" },
+            q11b: { question: "Боль связана с дыханием и усиливается при вдохе?", yes: "result_pleurisy", no: "q11c" },
+            q11c: { question: "Боль жгучая, возникает после еды и сопровождается изжогой?", yes: "result_gerd", no: "result_unknown_chest" },
+            q14: { question: "Беспокоит ли вас боль в суставах или спине?", yes: "q16", no: "q22" },
+            q15: { question: "Боль в верхней части живота с изжогой и тошнотой?", yes: "result_gastritis", no: "q15b" },
+            q15b: { question: "Боль в правом подреберье с тошнотой и горечью во рту?", yes: "result_cholecystitis", no: "q15c" },
+            q15c: { question: "Боль опоясывающая, с тошнотой и рвотой?", yes: "result_pancreatitis", no: "q15d" },
+            q15d: { question: "Боль в правой нижней части живота с температурой?", yes: "result_appendicitis", no: "q15e" },
+            q15e: { question: "Боль сопровождается диареей с кровью?", yes: "result_colitis", no: "q15f" },
+            q15f: { question: "Есть ли чередование запоров и диареи со вздутием?", yes: "result_ibs", no: "result_unknown_abdominal" },
+            q16: { question: "Боль в спине с онемением конечностей?", yes: "result_osteochondrosis", no: "q16b" },
+            q16b: { question: "Боль и отёк в суставах кистей, утренняя скованность?", yes: "result_rheumatoid_arthritis", no: "q16c" },
+            q16c: { question: "Боль в колене при ходьбе с хрустом?", yes: "result_knee_arthrosis", no: "q16d" },
+            q16d: { question: "Внезапная острая боль в большом пальце ноги с покраснением?", yes: "result_gout", no: "q16e" },
+            q16e: { question: "Боль в пояснице отдаёт в ногу?", yes: "result_sciatica", no: "result_unknown_joint" },
+            q20: { question: "Есть ли проблемы с кожей (сыпь, зуд, покраснения)?", yes: "q23", no: "q26" },
+            q22: { question: "Беспокоит ли частое или болезненное мочеиспускание?", yes: "q28", no: "q30" },
+            q23: { question: "Есть ли красные бляшки с серебристыми чешуйками?", yes: "result_psoriasis", no: "q23b" },
+            q23b: { question: "Есть ли зуд, покраснение и пузырьки на коже?", yes: "result_eczema", no: "q23c" },
+            q23c: { question: "Есть ли волдыри и сильный зуд?", yes: "result_urticaria", no: "q23d" },
+            q23d: { question: "Есть ли пузырьки на губах или половых органах?", yes: "result_herpes", no: "q23e" },
+            q23e: { question: "Есть ли шелушение и изменение ногтей?", yes: "result_fungus", no: "result_unknown_skin" },
+            q26: { question: "Чувствуете ли постоянную усталость и подавленность?", yes: "q27", no: "q30" },
+            q27: { question: "Есть ли пониженное настроение и потеря интереса к жизни?", yes: "result_depression", no: "q27b" },
+            q27b: { question: "Есть ли постоянная тревога и беспокойство?", yes: "result_anxiety", no: "q27c" },
+            q27c: { question: "Бывают ли внезапные приступы паники?", yes: "result_panic_disorder", no: "q27d" },
+            q27d: { question: "Есть ли трудности с засыпанием и частые пробуждения?", yes: "result_insomnia", no: "result_unknown_psych" },
+            q28: { question: "Есть ли боль внизу живота при мочеиспускании?", yes: "result_cystitis", no: "q28b" },
+            q28b: { question: "Есть ли боль в пояснице с высокой температурой?", yes: "result_pyelonephritis", no: "q28c" },
+            q28c: { question: "Есть ли сильная боль в пояснице и кровь в моче?", yes: "result_kidney_stones", no: "q28d" },
+            q28d: { question: "Затруднено ли мочеиспускание с частыми позывами (для мужчин)?", yes: "result_prostatitis", no: "result_unknown_urine" },
+            q30: { question: "Беспокоит ли головокружение или неврологические симптомы?", yes: "q31", no: "q34" },
+            q31: { question: "Есть ли внезапная слабость в одной половине тела?", yes: "result_stroke", no: "q31b" },
+            q31b: { question: "Бывают ли судорожные приступы с потерей сознания?", yes: "result_epilepsy", no: "q31c" },
+            q31c: { question: "Есть ли дрожание рук и замедленность движений?", yes: "result_parkinsons", no: "q31d" },
+            q31d: { question: "Есть ли нарушение памяти и дезориентация?", yes: "result_alzheimer", no: "result_unknown_neuro" },
+            q34: { question: "Есть ли одышка при физической нагрузке?", yes: "result_heart_failure", no: "q35" },
+            q35: { question: "Есть ли отёки ног?", yes: "result_varicose", no: "result_general_checkup" }
+        };
+
+        const diagnosticResults = {
+            result_flu: { diseaseId: 17, confidence: "Высокая", confidenceLevel: "high" },
+            result_orvi: { diseaseId: 18, confidence: "Высокая", confidenceLevel: "high" },
+            result_migraine: { diseaseId: 49, confidence: "Высокая", confidenceLevel: "high" },
+            result_tension_headache: { diseaseId: 50, confidence: "Высокая", confidenceLevel: "high" },
+            result_hypertension: { diseaseId: 1, confidence: "Средняя", confidenceLevel: "medium" },
+            result_sinusitis: { diseaseId: 19, confidence: "Средняя", confidenceLevel: "medium" },
+            result_pneumonia: { diseaseId: 12, confidence: "Высокая", confidenceLevel: "high" },
+            result_asthma: { diseaseId: 11, confidence: "Средняя", confidenceLevel: "medium" },
+            result_copd: { diseaseId: 14, confidence: "Средняя", confidenceLevel: "medium" },
+            result_bronchitis: { diseaseId: 13, confidence: "Высокая", confidenceLevel: "high" },
+            result_pleurisy: { diseaseId: 15, confidence: "Средняя", confidenceLevel: "medium" },
+            result_angina: { diseaseId: 4, confidence: "Высокая", confidenceLevel: "high" },
+            result_gerd: { diseaseId: 37, confidence: "Высокая", confidenceLevel: "high" },
+            result_gastritis: { diseaseId: 25, confidence: "Средняя", confidenceLevel: "medium" },
+            result_cholecystitis: { diseaseId: 28, confidence: "Средняя", confidenceLevel: "medium" },
+            result_pancreatitis: { diseaseId: 29, confidence: "Средняя", confidenceLevel: "medium" },
+            result_appendicitis: { diseaseId: 32, confidence: "Высокая", confidenceLevel: "high" },
+            result_colitis: { diseaseId: 34, confidence: "Средняя", confidenceLevel: "medium" },
+            result_ibs: { diseaseId: 35, confidence: "Средняя", confidenceLevel: "medium" },
+            result_osteochondrosis: { diseaseId: 51, confidence: "Высокая", confidenceLevel: "high" },
+            result_rheumatoid_arthritis: { diseaseId: 69, confidence: "Средняя", confidenceLevel: "medium" },
+            result_knee_arthrosis: { diseaseId: 71, confidence: "Высокая", confidenceLevel: "high" },
+            result_gout: { diseaseId: 48, confidence: "Высокая", confidenceLevel: "high" },
+            result_sciatica: { diseaseId: 60, confidence: "Высокая", confidenceLevel: "high" },
+            result_psoriasis: { diseaseId: 79, confidence: "Высокая", confidenceLevel: "high" },
+            result_eczema: { diseaseId: 78, confidence: "Высокая", confidenceLevel: "high" },
+            result_urticaria: { diseaseId: 81, confidence: "Высокая", confidenceLevel: "high" },
+            result_herpes: { diseaseId: 83, confidence: "Высокая", confidenceLevel: "high" },
+            result_fungus: { diseaseId: 84, confidence: "Высокая", confidenceLevel: "high" },
+            result_depression: { diseaseId: 133, confidence: "Средняя", confidenceLevel: "medium" },
+            result_anxiety: { diseaseId: 134, confidence: "Средняя", confidenceLevel: "medium" },
+            result_panic_disorder: { diseaseId: 135, confidence: "Средняя", confidenceLevel: "medium" },
+            result_insomnia: { diseaseId: 136, confidence: "Высокая", confidenceLevel: "high" },
+            result_cystitis: { diseaseId: 61, confidence: "Высокая", confidenceLevel: "high" },
+            result_pyelonephritis: { diseaseId: 62, confidence: "Высокая", confidenceLevel: "high" },
+            result_kidney_stones: { diseaseId: 63, confidence: "Высокая", confidenceLevel: "high" },
+            result_prostatitis: { diseaseId: 65, confidence: "Высокая", confidenceLevel: "high" },
+            result_stroke: { diseaseId: 53, confidence: "ВЫСОКАЯ", confidenceLevel: "high" },
+            result_epilepsy: { diseaseId: 54, confidence: "Средняя", confidenceLevel: "medium" },
+            result_parkinsons: { diseaseId: 56, confidence: "Средняя", confidenceLevel: "medium" },
+            result_alzheimer: { diseaseId: 57, confidence: "Средняя", confidenceLevel: "medium" },
+            result_heart_failure: { diseaseId: 6, confidence: "Средняя", confidenceLevel: "medium" },
+            result_varicose: { diseaseId: 7, confidence: "Средняя", confidenceLevel: "medium" },
+            result_unknown_headache: { diseaseId: 50, confidence: "Низкая", confidenceLevel: "low" },
+            result_unknown_cough: { diseaseId: 13, confidence: "Низкая", confidenceLevel: "low" },
+            result_unknown_chest: { diseaseId: 2, confidence: "Низкая", confidenceLevel: "low" },
+            result_unknown_abdominal: { diseaseId: 25, confidence: "Низкая", confidenceLevel: "low" },
+            result_unknown_joint: { diseaseId: 70, confidence: "Низкая", confidenceLevel: "low" },
+            result_unknown_skin: { diseaseId: 78, confidence: "Низкая", confidenceLevel: "low" },
+            result_unknown_psych: { diseaseId: 137, confidence: "Низкая", confidenceLevel: "low" },
+            result_unknown_urine: { diseaseId: 68, confidence: "Низкая", confidenceLevel: "low" },
+            result_unknown_neuro: { diseaseId: 55, confidence: "Низкая", confidenceLevel: "low" },
+            result_general_checkup: { diseaseId: 1, confidence: "Не определено", confidenceLevel: "low" }
+        };
+
+        // ===== APP STATE =====
+        let currentQuestion = null;
+        let questionCount = 0;
+        let maxQuestions = 8;
+        let diagnosticAnswers = [];
+        let currentPage = 1;
+        const itemsPerPage = 12;
+
+        // ===== AUTH =====
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+            const errorEl = document.getElementById('regError');
+            if (password !== passwordConfirm) { errorEl.textContent = 'Пароли не совпадают'; errorEl.style.display = 'block'; return false; }
+            const users = DB.getUsers();
+            if (users.find(u => u.email === email)) { errorEl.textContent = 'Пользователь с таким email уже существует'; errorEl.style.display = 'block'; return false; }
+            users.push({ name, email, password, createdAt: new Date().toISOString() });
+            DB.saveUsers(users);
+            alert('Регистрация прошла успешно. Теперь войдите в систему.');
+            showLogin();
+            return false;
+        }
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const users = DB.getUsers();
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) { DB.setCurrentUser(user); showMainApp(user); } else { document.getElementById('loginError').style.display = 'block'; }
+            return false;
+        }
+        function handleLogout() {
+            DB.setCurrentUser(null);
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('mainApp').style.display = 'none';
+            showLogin();
+        }
+        function showMainApp(user) {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('userName').textContent = user.name;
+            populateCategoryFilter();
+            filterDiseases();
+        }
+
+        // ===== NAVIGATION =====
+        function showSection(section) {
+            const sections = document.querySelectorAll('.section');
+            const tabs = document.querySelectorAll('.nav-tab');
+            sections.forEach(s => { s.classList.remove('active'); s.style.animation = 'none'; });
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            const target = document.getElementById(section + 'Section');
+            target.classList.add('active');
+            void target.offsetWidth; // Trigger reflow
+            target.style.animation = 'fadeIn 0.5s ease-out';
+            event.target.classList.add('active');
+            if (section === 'history') loadHistory();
+            if (section === 'diagnostic') resetDiagnostic();
+        }
+
+        // ===== DISEASES =====
+        function populateCategoryFilter() {
+            const categories = [...new Set(diseasesDB.map(d => d.category))].sort();
+            const select = document.getElementById('categoryFilter');
+            select.innerHTML = '<option value="">Все категории</option>';
+            categories.forEach(cat => { select.innerHTML += `<option value="${cat}">${cat}</option>`; });
+        }
+        function filterDiseases() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            let filtered = diseasesDB.filter(d => {
+                const matchSearch = !search || d.name.toLowerCase().includes(search) || d.symptoms.toLowerCase().includes(search);
+                const matchCategory = !category || d.category === category;
+                return matchSearch && matchCategory;
+            });
+            document.getElementById('diseaseCount').textContent = 'Найдено заболеваний: ' + filtered.length;
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if (currentPage > totalPages) currentPage = 1;
+            const start = (currentPage - 1) * itemsPerPage;
+            renderDiseases(filtered.slice(start, start + itemsPerPage));
+            renderPagination(totalPages);
+        }
+        function renderDiseases(diseases) {
+            const grid = document.getElementById('diseaseGrid');
+            grid.innerHTML = diseases.map((d, i) => `
+                <div class="disease-card" style="animation-delay: ${i * 0.05}s">
+                    <span class="category">${d.category}</span>
+                    <h3>${d.name}</h3>
+                    <div class="symptoms"><strong>Симптомы:</strong> ${d.symptoms}</div>
+                    <div class="treatment"><strong>Лечение:</strong> ${d.treatment}</div>
+                    <div class="doctor"><strong>Врач:</strong> ${d.doctor}</div>
+                </div>
+            `).join('');
+        }
+        function renderPagination(totalPages) {
+            const pagination = document.getElementById('pagination');
+            if (totalPages <= 1) { pagination.innerHTML = ''; return; }
+            let html = '';
+            if (currentPage > 1) html += `<button onclick="goToPage(${currentPage - 1})">&#8592;</button>`;
+            for (let i = 1; i <= totalPages; i++) html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            if (currentPage < totalPages) html += `<button onclick="goToPage(${currentPage + 1})">&#8594;</button>`;
+            pagination.innerHTML = html;
+        }
+        function goToPage(page) { currentPage = page; filterDiseases(); }
+
+        // ===== DIAGNOSTIC =====
+        function startDiagnostic() {
+            currentQuestion = 'q1';
+            questionCount = 0;
+            diagnosticAnswers = [];
+            document.getElementById('diagnosticStart').style.display = 'none';
+            document.getElementById('diagnosticProcess').style.display = 'block';
+            document.getElementById('diagnosticResult').style.display = 'none';
+            showQuestion(currentQuestion);
+        }
+
+        function showQuestion(qId) {
+            const node = diagnosticTree[qId];
+            if (!node) { showFallbackResult(); return; }
+            currentQuestion = qId;
+            questionCount++;
+            
+            if (qId.startsWith('result_')) { showResult(qId); return; }
+            
+            const progress = Math.min((questionCount / maxQuestions) * 100, 100);
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = '0%';
+            void progressFill.offsetWidth;
+            progressFill.style.width = progress + '%';
+            
+            const questionBox = document.querySelector('.question-box');
+            questionBox.style.animation = 'none';
+            void questionBox.offsetWidth;
+            questionBox.style.animation = 'slideIn 0.4s ease-out';
+            
+            document.getElementById('questionText').textContent = node.question;
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = `
+                <button class="answer-btn yes" onclick="answerYes()">Да</button>
+                <button class="answer-btn no" onclick="answerNo()">Нет</button>
+            `;
+            answersContainer.style.animation = 'fadeInUp 0.4s ease-out 0.2s both';
+        }
+
+        function answerYes() {
+            const node = diagnosticTree[currentQuestion];
+            diagnosticAnswers.push({ question: node.question, answer: 'Да' });
+            const questionBox = document.querySelector('.question-box');
+            questionBox.style.animation = 'fadeOutRight 0.3s ease-out forwards';
+            setTimeout(() => {
+                showQuestion(node.yes);
+                document.querySelector('.question-box').style.animation = 'slideIn 0.4s ease-out';
+            }, 300);
+        }
+
+        function answerNo() {
+            const node = diagnosticTree[currentQuestion];
+            diagnosticAnswers.push({ question: node.question, answer: 'Нет' });
+            const questionBox = document.querySelector('.question-box');
+            questionBox.style.animation = 'fadeOutRight 0.3s ease-out forwards';
+            setTimeout(() => {
+                showQuestion(node.no);
+                document.querySelector('.question-box').style.animation = 'slideIn 0.4s ease-out';
+            }, 300);
+        }
+
+        function showResult(resultId) {
+            document.getElementById('diagnosticProcess').style.display = 'none';
+            document.getElementById('diagnosticResult').style.display = 'block';
+            
+            const result = diagnosticResults[resultId];
+            if (!result) { showFallbackResult(); return; }
+            const disease = diseasesDB.find(d => d.id === result.diseaseId);
+            if (!disease) { showFallbackResult(); return; }
+            
+            DB.addHistoryItem({
+                date: new Date().toISOString(),
+                disease: disease.name,
+                confidence: result.confidence,
+                symptoms: diagnosticAnswers.filter(a => a.answer === 'Да').map(a => a.question).join('; ')
+            });
+            
+            const confidenceClass = result.confidenceLevel === 'high' ? 'confidence-high' : 
+                                   result.confidenceLevel === 'medium' ? 'confidence-medium' : 'confidence-low';
+            
+            const yesAnswers = diagnosticAnswers.filter(a => a.answer === 'Да');
+            const symptomsSummary = yesAnswers.length > 0 ? yesAnswers.map(a => a.question.replace('?', '')).join('; ') : 'Не указаны';
+            
+            document.getElementById('diagnosticResult').innerHTML = `
+                <div class="result-box">
+                    <div class="result-header">
+                        <h3>Предварительный диагноз</h3>
+                        <h2>${disease.name}</h2>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-meta">
+                            <div class="result-meta-item">
+                                <label>Категория</label>
+                                <span>${disease.category}</span>
+                            </div>
+                            <div class="result-meta-item">
+                                <label>Уверенность</label>
+                                <span class="confidence-badge ${confidenceClass}">${result.confidence}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="disclaimer">
+                            <strong>ВНИМАНИЕ:</strong> Данный результат НЕ является медицинским заключением. Это предварительный диагноз, сформированный автоматизированной системой на основе ваших ответов. Для постановки точного диагноза и назначения лечения обязательно обратитесь к квалифицированному врачу.
+                        </div>
+                        
+                        <div class="result-symptoms">
+                            <div class="result-section-title">Симптомы заболевания</div>
+                            <div class="result-section-content">${disease.symptoms}</div>
+                        </div>
+                        
+                        <div class="result-treatment">
+                            <div class="result-section-title">Рекомендуемое лечение</div>
+                            <div class="result-section-content">${disease.treatment}</div>
+                        </div>
+                        
+                        <div class="result-doctor">
+                            <div class="result-section-title">Рекомендуемый специалист</div>
+                            <div class="result-section-content">${disease.doctor}</div>
+                        </div>
+                        
+                        <div class="result-actions">
+                            <button class="btn btn-dark" onclick="showPrintForm(${disease.id})">Печать для врача</button>
+                            <button class="btn" onclick="startDiagnostic()">Пройти заново</button>
+                            <button class="btn" onclick="resetDiagnostic()">На главную</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showFallbackResult() {
+            document.getElementById('diagnosticProcess').style.display = 'none';
+            document.getElementById('diagnosticResult').style.display = 'block';
+            document.getElementById('diagnosticResult').innerHTML = `
+                <div class="result-box">
+                    <div class="result-header">
+                        <h3>Результат диагностики</h3>
+                        <h2>Не удалось определить диагноз</h2>
+                    </div>
+                    <div class="result-body">
+                        <div class="disclaimer">
+                            <strong>ВНИМАНИЕ:</strong> На основе ваших ответов не удалось точно определить заболевание. Рекомендуется обратиться к терапевту для общего обследования.
+                        </div>
+                        <div class="result-actions">
+                            <button class="btn btn-dark" onclick="startDiagnostic()">Пройти заново</button>
+                            <button class="btn" onclick="resetDiagnostic()">На главную</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetDiagnostic() {
+            document.getElementById('diagnosticStart').style.display = 'block';
+            document.getElementById('diagnosticProcess').style.display = 'none';
+            document.getElementById('diagnosticResult').style.display = 'none';
+            diagnosticAnswers = [];
+            currentQuestion = null;
+            questionCount = 0;
+        }
+
+        // ===== PRINT =====
+        function showPrintForm(diseaseId) {
+            const disease = diseasesDB.find(d => d.id === diseaseId);
+            const user = DB.getCurrentUser();
+            const now = new Date().toLocaleString('ru-RU');
+            const result = diagnosticResults[Object.keys(diagnosticResults).find(k => diagnosticResults[k].diseaseId === diseaseId)];
+            const confidence = result ? result.confidence : 'Не определена';
+            
+            document.getElementById('printContent').innerHTML = `
+                <div class="print-form">
+                    <h2 style="text-align: center; font-weight: 400; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 10px;">Медицинская Диагностическая Система</h2>
+                    <p style="text-align: center; color: #666; margin-bottom: 30px;">Предварительный диагностический отчёт</p>
+                    <div class="disclaimer" style="background: #f0f0f0; border-left: 4px solid #1a1a1a; padding: 20px; margin: 20px 0; font-size: 13px; line-height: 1.6;">
+                        <strong>ДИСКЛЕЙМЕР:</strong> Данный документ НЕ является официальным медицинским заключением. Это предварительный диагноз, сформированный автоматизированной системой. Для постановки точного диагноза обратитесь к врачу.
+                    </div>
+                    <hr style="margin: 25px 0; border: none; border-top: 1px solid #ccc;">
+                    <div style="display: flex; justify-content: space-between; margin: 15px 0;">
+                        <div><strong>Дата:</strong> ${now}</div>
+                        <div><strong>Пациент:</strong> ${user ? user.name : 'Не указан'}</div>
+                    </div>
+                    <div style="margin-bottom: 15px;"><strong>Email:</strong> ${user ? user.email : 'Не указан'}</div>
+                    <hr style="margin: 25px 0; border: none; border-top: 1px solid #ccc;">
+                    <h3 style="background: #1a1a1a; color: #fff; padding: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: 2px;">ПРЕДВАРИТЕЛЬНЫЙ ДИАГНОЗ</h3>
+                    <h2 style="color: #1a1a1a; margin: 15px 0; font-size: 22px;">${disease.name}</h2>
+                    <p><strong>Категория:</strong> ${disease.category}</p>
+                    <p><strong>Уверенность:</strong> ${confidence}</p>
+                    <p><strong>Рекомендуемый врач:</strong> ${disease.doctor}</p>
+                    <hr style="margin: 25px 0; border: none; border-top: 1px solid #ccc;">
+                    <h3 style="background: #333; color: #fff; padding: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: 2px;">СИМПТОМЫ</h3>
+                    <div style="padding: 15px; background: #f5f5f5; margin: 10px 0; line-height: 1.6;">${disease.symptoms}</div>
+                    <h3 style="background: #666; color: #fff; padding: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: 2px; margin-top: 20px;">РЕКОМЕНДУЕМОЕ ЛЕЧЕНИЕ</h3>
+                    <div style="padding: 15px; background: #f5f5f5; margin: 10px 0; line-height: 1.6;">${disease.treatment}</div>
+                    <hr style="margin: 30px 0; border: none; border-top: 1px solid #ccc;">
+                    <h3 style="font-weight: 400; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px;">ДАННЫЕ ДЛЯ ЗАПОЛНЕНИЯ ВРАЧОМ</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="form-group"><label>Дата рождения</label><input type="text" placeholder="__.__.____"></div>
+                        <div class="form-group"><label>Телефон</label><input type="text" placeholder="+7 (___) ___-__-__"></div>
+                    </div>
+                    <div class="form-group"><label>Аллергии</label><input type="text" placeholder="Укажите аллергии"></div>
+                    <div class="form-group"><label>Хронические заболевания</label><input type="text" placeholder="Укажите хронические заболевания"></div>
+                    <div class="form-group"><label>Текущие лекарства</label><input type="text" placeholder="Укажите принимаемые лекарства"></div>
+                    <div class="form-group"><label>Примечания врача</label><textarea rows="4" placeholder="Заметки врача"></textarea></div>
+                    <hr style="margin: 30px 0; border: none; border-top: 1px solid #ccc;">
+                    <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+                        <div><strong>Подпись пациента:</strong> _________________</div>
+                        <div><strong>Подпись врача:</strong> _________________</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('printModal').classList.add('active');
+        }
+        function closePrintModal() { document.getElementById('printModal').classList.remove('active'); }
+
+        // ===== HISTORY =====
+        function loadHistory() {
+            const history = DB.getHistory();
+            const container = document.getElementById('historyList');
+            if (history.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">История диагностик пуста.</p>';
+                return;
+            }
+            container.innerHTML = history.map((item, i) => {
+                const disease = diseasesDB.find(d => d.name === item.disease);
+                const date = new Date(item.date).toLocaleString('ru-RU');
+                return `
+                    <div class="history-item" style="animation-delay: ${i * 0.1}s">
+                        <h3>${item.disease}</h3>
+                        <p><strong>Дата:</strong> ${date}</p>
+                        <p><strong>Уверенность:</strong> ${item.confidence}</p>
+                        <p><strong>Подтверждённые симптомы:</strong> ${item.symptoms || 'Не указаны'}</p>
+                        ${disease ? `<p><strong>Рекомендуемый врач:</strong> ${disease.doctor}</p>` : ''}
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-small" onclick="showPrintForm(${disease ? disease.id : 0})">Печать</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.onload = function() {
+            const user = DB.getCurrentUser();
+            if (user) showMainApp(user);
+        };
+    </script>
+</body>
+</html>
